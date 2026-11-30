@@ -56,3 +56,10 @@ Dados de demonstração: Residencial demo Jardim Aurora, blocos A e B, 8 portas,
 - Locação ou venda? Período de sistema incluído na compra (6 ou 12 meses)?
 - Tela/teclado/QR no locker? Dependência de WhatsApp?
 - Marca RetiraBox: só produto ou também empresa futura?
+
+
+## Board no Trello
+
+- Board: https://trello.com/b/6b20s9gn/retirabox (id `6b0def59333542a52970fcc6`, workspace Rocketify)
+- Colunas: 🎯 Backlog `6b0def6ac2ebb471aa7d0b00` · 🏃🏻‍♂️‍➡️ Em desenvolvimento `6b0def6a8a2371441a6a5d37` · 🧪🐞 Testes `6b0def6ad3d3ff0fef4aae63` · ✅ Pronto `6b0def6b23ac007544e1361a`
+- Conteúdo: 2 cards em Pronto (MVP publicado, documentação consolidada) e 7 em Backlog (mock ESP32, backend real, persistência, notificação, validação comercial, cotação do protótipo, decisões pendentes). O board é o reflexo operacional deste arquivo e do README.
