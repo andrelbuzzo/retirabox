@@ -1,37 +1,50 @@
+"use client";
+
+import { useState } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
-export const metadata = {
-  title: "Contato | RetiraBox",
-};
+export const metadataLegivel = undefined;
 
-// Web3Forms escolhido (250 envios/mês grátis vs 50 do Formspree; sem cartão).
-// A access key é pública por design: roteia o e-mail, não dá acesso à conta.
-// Trocar WEB3FORMS_ACCESS_KEY pela chave real da conta em web3forms.com.
-const WEB3FORMS_ACCESS_KEY = process.env.WEB3FORMS_ACCESS_KEY ?? "TROCAR-PELA-CHAVE-REAL";
+// Web3Forms: envio direto do navegador é o caminho suportado no plano free
+// (POST server-side exige Pro). A key é pública por design: roteia o e-mail,
+// não autentica conta.
+const WEB3FORMS_ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY ?? "TROCAR-PELA-CHAVE-REAL";
 
 export default function Contato() {
-  async function enviar(formData: FormData) {
-    "use server";
-    if (!formData.get("empresa_honeypot")) {
-      await fetch("https://api.web3forms.com/submit", {
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+
+  async function enviar(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setEnviando(true);
+    setErro(null);
+    const fd = new FormData(e.currentTarget);
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           access_key: WEB3FORMS_ACCESS_KEY,
           subject: "RetiraBox: contato do site",
-          nome: formData.get("nome"),
-          condominio: formData.get("condominio"),
-          cidade: formData.get("cidade"),
-          unidades: formData.get("unidades"),
-          mensagem: formData.get("mensagem"),
           from_name: "RetiraBox - Site",
+          nome: fd.get("nome"),
+          condominio: fd.get("condominio"),
+          cidade: fd.get("cidade"),
+          unidades: fd.get("unidades"),
+          mensagem: fd.get("mensagem"),
         }),
       });
+      const data = await res.json();
+      if (data.success) {
+        window.location.href = "/contato/obrigado";
+        return;
+      }
+      setErro(data.message ?? "Não foi possível enviar agora. Tente de novo em instantes.");
+    } catch {
+      setErro("Falha de conexão. Verifique sua internet e tente de novo.");
     }
-    // Redireciona para confirmação em qualquer caso (não vaza status ao bot de spam)
-    const { redirect } = await import("next/navigation");
-    redirect("/contato/obrigado");
+    setEnviando(false);
   }
 
   return (
@@ -45,10 +58,17 @@ export default function Contato() {
           Conte o número de unidades e o volume de encomendas do condomínio.
           Dimensionamos o locker e enviamos a proposta.
         </p>
-        <form action={enviar} className="mt-10 space-y-5">
+        <form onSubmit={enviar} className="mt-10 space-y-5">
           <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
           {/* honeypot anti-spam: humanos não veem, bots preenchem */}
-          <input type="text" name="empresa_honeypot" className="hidden" tabIndex={-1} autoComplete="off" />
+          <input
+            type="text"
+            name="empresa_honeypot"
+            className="hidden"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+          />
           <div>
             <label htmlFor="nome" className="block text-sm font-medium">
               Nome
@@ -104,11 +124,17 @@ export default function Contato() {
               className="mt-1 w-full rounded-md border border-line bg-bg-elev px-3 py-2.5 text-sm"
             />
           </div>
+          {erro && (
+            <p role="alert" className="rounded-md border border-amber-400 bg-amber-950/30 p-3 text-sm text-amber-200">
+              {erro}
+            </p>
+          )}
           <button
             type="submit"
-            className="rounded-md bg-accent px-6 py-3 text-sm font-semibold text-bg hover:bg-accent-strong active:translate-y-px"
+            disabled={enviando}
+            className="rounded-md bg-accent px-6 py-3 text-sm font-semibold text-bg hover:bg-accent-strong active:translate-y-px disabled:opacity-50"
           >
-            Enviar
+            {enviando ? "Enviando..." : "Enviar"}
           </button>
           <p className="text-xs text-ink-dim">
             Seus dados vão direto para o e-mail da RetiraBox pelo Web3Forms e
