@@ -37,7 +37,7 @@ const diferenciais = [
   {
     titulo: "Rastro de cada movimentação",
     texto:
-      "Depósito, retirada, porta aberta: tudo fica registrado. Encomenda sumida deixa de ser Discussão de elevador.",
+      "Depósito, retirada, porta aberta: tudo fica registrado. Encomenda sumida deixa de ser discussão de elevador.",
   },
   {
     titulo: "Instalação sem obra",
@@ -96,8 +96,22 @@ export default function Landing() {
     <div className="flex min-h-full flex-col">
       <SiteHeader />
       <main className="flex-1">
-        {/* Hero */}
-        <section className="mx-auto w-full max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24">
+        {/* Hero com vídeo de fundo */}
+        <section className="relative isolate min-h-[92svh] overflow-clip">
+          <video
+            aria-hidden
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster="/videos/video-01-poster.svg"
+            className="absolute inset-0 -z-10 h-full w-full object-cover"
+          >
+            <source src="/videos/video-01.mp4" type="video/mp4" />
+          </video>
+          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-bg/70 via-bg/55 to-bg" />
+          <div className="mx-auto flex w-full max-w-6xl items-center px-4 pb-20 pt-16 sm:px-6 sm:pt-24">
           <div className="max-w-3xl">
             <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
               Encomenda chegou, o morador já sabe.
@@ -123,6 +137,7 @@ export default function Landing() {
               <span aria-hidden className="h-4 w-px bg-line" />
               <span>Suporte regional</span>
             </p>
+          </div>
           </div>
         </section>
 
@@ -234,7 +249,7 @@ export default function Landing() {
         {/* CTA final */}
         <section id="contato" className="mx-auto w-full max-w-6xl px-4 py-24 text-center sm:px-6">
           <h2 className="mx-auto max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
-            Seu condomínio recebe encomenda todo dia. Receba também a solução.
+            Seu condomínio recebe encomenda todo dia. Comece a receber bem.
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-ink-mid">
             Fale com a gente, dimensionamos o locker para o seu volume e
