@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BarraNavegacao } from "@/components/barra-navegacao";
 import { useApp } from "@/lib/estado";
 import { retirar } from "@/lib/dados";
 
@@ -28,7 +29,9 @@ export default function PaginaMorador() {
   const pendentes = estado.encomendas.filter((e) => !e.retiradaEm);
 
   return (
-    <section className="space-y-6">
+    <>
+      <BarraNavegacao />
+      <section className="space-y-6">
       <div>
         <h2 className="text-xl font-semibold">Retirada pelo morador</h2>
         <p className="text-sm text-neutral-600 dark:text-neutral-400">
@@ -88,5 +91,6 @@ export default function PaginaMorador() {
         )}
       </div>
     </section>
+    </>
   );
 }

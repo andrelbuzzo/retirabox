@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BarraNavegacao } from "@/components/barra-navegacao";
 import { useApp } from "@/lib/estado";
 import { depositar } from "@/lib/dados";
 import { Porta } from "@/lib/tipos";
@@ -49,7 +50,9 @@ export default function PaginaEntregador() {
   }
 
   return (
-    <section className="space-y-6">
+    <>
+      <BarraNavegacao />
+      <section className="space-y-6">
       <div>
         <h2 className="text-xl font-semibold">Depósito de encomenda</h2>
         <p className="text-sm text-neutral-600 dark:text-neutral-400">
@@ -120,5 +123,6 @@ export default function PaginaEntregador() {
         </div>
       )}
     </section>
+    </>
   );
 }

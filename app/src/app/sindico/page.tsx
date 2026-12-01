@@ -1,5 +1,6 @@
 "use client";
 
+import { BarraNavegacao } from "@/components/barra-navegacao";
 import { useApp } from "@/lib/estado";
 import { eventosRecentes } from "@/lib/dados";
 import { Evento } from "@/lib/tipos";
@@ -33,7 +34,9 @@ export default function PaginaSindico() {
   const eventos = eventosRecentes(estado, 20);
 
   return (
-    <section className="space-y-6">
+    <>
+      <BarraNavegacao />
+      <section className="space-y-6">
       <div>
         <h2 className="text-xl font-semibold">Painel do síndico</h2>
         <p className="text-sm text-neutral-600 dark:text-neutral-400">
@@ -106,5 +109,6 @@ export default function PaginaSindico() {
         )}
       </div>
     </section>
+    </>
   );
 }
