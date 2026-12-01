@@ -48,36 +48,45 @@ const diferenciais = [
 
 const planos = [
   {
-    nome: "Essencial",
-    resumo: "Para condomínios pequenos começando a automatizar.",
+    nome: "Torre Start",
+    detalhe: "Compacta: 1 tela de controle + 12 a 14 portas (maioria P e M)",
+    resumo: "Atende prédios de 30 a 45 apartamentos. Público: pequenas residências, prédios próximos da unidade.",
     destaque: false,
+    venda: "R$ 14.000 a R$ 18.000",
+    locacao: "R$ 450 a R$ 600",
     itens: [
-      "Locker com portas em dois tamanhos",
+      "Portas nos tamanhos P e M",
+      "Tela de controle de toque",
       "Painel do síndico e histórico de eventos",
-      "Notificação de retirada para o morador",
-      "Suporte em horário comercial",
+      "Suporte regional",
     ],
   },
   {
-    nome: "Condomínio",
-    resumo: "O plano mais pedido: cobertura completa do dia a dia.",
+    nome: "Torre Standard",
+    detalhe: "16 a 18 portas variadas (P, M e G)",
+    resumo: "Atende prédios de 50 a 60 apartamentos. Público: edifícios médios, construções tradicionais.",
     destaque: true,
+    venda: "R$ 19.000 a R$ 24.000",
+    locacao: "R$ 650 a R$ 850",
     itens: [
-      "Portas em três tamanhos, incluindo pacotes grandes",
+      "Portas em três tamanhos: P, M e G",
+      "Tela de controle de toque",
       "Painel do síndico com métricas de ocupação",
-      "Retirada 24 horas com código individual",
-      "Suporte estendido e reposição de peças",
+      "Suporte estendido",
     ],
   },
   {
-    nome: "Rede",
-    resumo: "Para administradoras com vários condomínios.",
+    nome: "Torre Combo",
+    detalhe: "1 torre controladora + 1 torre de expansão (total de 32 a 36 portas)",
+    resumo: "Atende prédios de 100 a 120 apartamentos. Público: condomínios verticais maiores, novos lançamentos.",
     destaque: false,
+    venda: "R$ 29.000 a R$ 36.000",
+    locacao: "R$ 1.100 a R$ 1.400",
     itens: [
-      "Visão consolidada de todos os condomínios",
-      "Relatórios de ocupação e tempo de retirada",
-      "Integração com sistemas de gestão",
-      "Gerente de conta dedicado",
+      "Duas torres em um só sistema",
+      "Grande capacidade para lançamentos",
+      "Painel do síndico e relatórios de ocupação",
+      "Suporte estendido",
     ],
   },
 ];
@@ -163,9 +172,9 @@ export default function Landing() {
           <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Planos</h2>
             <p className="mt-3 max-w-xl text-ink-mid">
-              Locação com sistema incluso ou compra do locker com mensalidade.
-              Os valores abaixo são de referência; o fechamento é por
-              condomínio, depois do dimensionamento.
+              Comparativo por torre, capacidade e preço. Escolha locação
+              mensal ou venda à vista; a instalação física é cobrada à parte
+              (entre R$ 3.000 e R$ 4.500).
             </p>
             <div className="mt-12 grid gap-6 lg:grid-cols-3">
               {planos.map((pl) => (
@@ -178,11 +187,21 @@ export default function Landing() {
                   }
                 >
                   <h3 className="text-xl font-semibold">{pl.nome}</h3>
-                  <p className="mt-1 min-h-12 text-sm text-ink-dim">{pl.resumo}</p>
-                  <p className="mt-4 font-mono text-3xl font-bold">
-                    R$ <span className="tabular-nums">000</span>
-                    <span className="text-base font-normal text-ink-dim"> /mês</span>
-                  </p>
+                  <p className="mt-1 text-sm text-ink-dim">{pl.detalhe}</p>
+                  <p className="mt-2 min-h-12 text-sm text-ink-mid">{pl.resumo}</p>
+                  <dl className="mt-4 space-y-1.5 font-mono">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <dt className="font-sans text-xs text-ink-dim">Locação</dt>
+                      <dd className="text-lg font-bold tabular-nums">
+                        {pl.locacao}
+                        <span className="text-sm font-normal text-ink-dim"> /mês</span>
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <dt className="font-sans text-xs text-ink-dim">Venda à vista</dt>
+                      <dd className="text-lg font-bold tabular-nums">{pl.venda}</dd>
+                    </div>
+                  </dl>
                   <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-mid">
                     {pl.itens.map((i) => (
                       <li key={i} className="flex gap-2">
@@ -204,6 +223,11 @@ export default function Landing() {
                 </div>
               ))}
             </div>
+            <p className="mt-8 text-sm text-ink-dim">
+              Valores de venda incluem armário, tela touch, leitor de QR Code
+              ou biometria e fechaduras eletrônicas instaladas. Na locação,
+              manutenção e atualização de software ficam inclusas.
+            </p>
           </div>
         </section>
 
