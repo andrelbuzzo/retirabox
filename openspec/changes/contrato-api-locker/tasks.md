@@ -2,7 +2,7 @@
 
 ## F1. Validação do contrato
 - [ ] F1.1 Validar as rotas com os sócios (regra de negócio de coleta/depósito/retirada bate com a operação real?)
-- [ ] F1.2 Definir algoritmo do código de retirada offline determinístico (compartilhado entre ESP32 e backend)
+- [x] F1.2 Código de retirada offline: 4 dígitos, mesmo formato do online, gerado pelo ESP32 com algoritmo determinístico compartilhado (a escolha do algoritmo específico fica para o backend)
 
 ## F2. Mock do ESP32 (repo próprio)
 - [ ] F2.1 Simulador de locker: 8 portas, estados, falhas injetáveis (rede/energia)
