@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export function SiteFooter() {
@@ -8,7 +9,8 @@ export function SiteFooter() {
           <Link href="/privacidade" className="hover:text-ink">Privacidade</Link>
           <Link href="/termos" className="hover:text-ink">Termos de Uso</Link>
         </nav>
-        <p className="font-bold tracking-tight text-ink">
+        <p className="flex items-center gap-2 font-bold tracking-tight text-ink">
+          <Image src="/logo.png" alt="" width={20} height={20} className="rounded-md" />
           Retira<span className="text-accent">Box</span>
         </p>
       </div>
