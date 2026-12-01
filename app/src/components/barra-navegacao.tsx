@@ -24,9 +24,9 @@ export function BarraNavegacao() {
     <header className="border-b border-neutral-200 dark:border-neutral-800">
       <div className="w-full max-w-3xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2 font-bold text-lg">
+          <Link href="/" className="inline-flex items-center gap-2 font-bold text-lg">
             <Image src="/logo.png" alt="" width={24} height={24} className="rounded-md" />
-            Retira<span className="text-blue-600">Box</span>
+            <span>Retira<span className="text-blue-600">Box</span></span>
           </Link>
           <span className="hidden sm:inline text-xs text-neutral-500">
             {estado.condominio.nome}
