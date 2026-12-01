@@ -3,126 +3,227 @@
 import { useState } from "react";
 import { BarraNavegacao } from "@/components/barra-navegacao";
 import { useApp } from "@/lib/estado";
-import { depositar } from "@/lib/dados";
-import { Porta } from "@/lib/tipos";
+import { coletar, abrirPorta, confirmarEntrega, condominioAtivo } from "@/lib/dados";
+import { Porta, Encomenda } from "@/lib/tipos";
 
 export default function PaginaEntregador() {
-  const { estado, aplicarEvento } = useApp();
+  const { estado, aplicar, aplicarEvento } = useApp();
   const [unidade, setUnidade] = useState("");
+  const [entregadorNome, setEntregadorNome] = useState("João Entregas");
   const [tamanho, setTamanho] = useState<Porta["tamanho"]>("M");
+  const [coletada, setColetada] = useState<Encomenda | null>(null);
   const [resultado, setResultado] = useState<string | null>(null);
-  const [codigoGerado, setCodigoGerado] = useState<string | null>(null);
   const [erro, setErro] = useState(false);
 
-  function confirmar() {
+  function registrarErro(msg: string) {
+    setResultado(msg);
+    setErro(true);
+  }
+
+  function coletarAgora() {
     const u = unidade.trim().toUpperCase();
-    if (!u) {
-      setResultado("Informe a unidade de destino.");
-      setErro(true);
-      setCodigoGerado(null);
-      return;
-    }
-    const morador = estado.moradores.find((m) => m.unidade === u);
-    if (!morador) {
-      setResultado(`Unidade ${u} não encontrada no cadastro.`);
-      setErro(true);
-      setCodigoGerado(null);
-      return;
-    }
-    const r = depositar(estado, u, tamanho);
+    if (!u) return registrarErro("Informe a unidade de destino.");
+    setErro(false);
+    setResultado(null);
+    const r = coletar(estado, estado.condominioAtivoId, u, entregadorNome || "Entregador");
     aplicarEvento(r.evento.tipo, r.evento.descricao);
     if (r.ok && r.encomenda) {
-      setResultado(
-        `Encomenda para ${morador.nome} (${u}) depositada na porta ${r.portaId}. O morador foi avisado.`,
-      );
-      setCodigoGerado(r.encomenda.codigo);
-      setErro(false);
-      aplicarEvento(
-        "notificacao",
-        `Mensagem enviada para ${morador.nome} (${morador.telefone}): encomenda na porta ${r.portaId}, código ${r.encomenda.codigo}`,
-      );
-      setUnidade("");
+      aplicar({ ...estado, encomendas: [...estado.encomendas, r.encomenda!] });
+      setColetada(r.encomenda);
+      setResultado(null);
     } else {
-      setResultado(r.evento.descricao);
-      setCodigoGerado(null);
-      setErro(true);
+      registrarErro(r.evento.descricao);
     }
   }
+
+  function abrirAgora() {
+    if (!coletada) return;
+    setErro(false);
+    setResultado(null);
+    const r = abrirPorta(estado, coletada.id, tamanho);
+    aplicarEvento(r.evento.tipo, r.evento.descricao);
+    aplicar({ ...estado });
+    if (r.ok && r.encomenda) {
+      setColetada({ ...r.encomenda });
+    } else {
+      registrarErro(r.evento.descricao);
+    }
+  }
+
+  function confirmarAgora() {
+    if (!coletada) return;
+    setErro(false);
+    setResultado(null);
+    const r = confirmarEntrega(estado, coletada.id);
+    aplicarEvento(r.evento.tipo, r.evento.descricao);
+    if (r.notificacao) aplicarEvento(r.notificacao.tipo, r.notificacao.descricao);
+    aplicar({ ...estado });
+    if (r.ok) {
+      setColetada(null);
+      setUnidade("");
+      setResultado(`Entrega confirmada. O morador ${coletada.moradorNome} recebeu o código de uso.`);
+    } else {
+      registrarErro(r.evento.descricao);
+    }
+  }
+
+  const cond = condominioAtivo(estado);
+  const pendentesDeConfirmacao = estado.encomendas.filter((e) => e.portaId && !e.depositadaEm);
 
   return (
     <>
       <BarraNavegacao />
-      <section className="space-y-6">
-      <div>
-        <h2 className="text-xl font-semibold">Depósito de encomenda</h2>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          Simula o entregador deixando o pacote no locker. O sistema escolhe a porta, gera o
-          código de retirada e avisa o morador.
-        </p>
-      </div>
-
-      <div className="rounded-lg border border-neutral-200 dark:border-neutral-800 p-5 space-y-4">
-        <div>
-          <label htmlFor="unidade" className="block text-sm font-medium mb-1">
-            Unidade de destino
-          </label>
-          <input
-            id="unidade"
-            value={unidade}
-            onChange={(e) => setUnidade(e.target.value)}
-            placeholder="Ex.: A-101"
-            className="w-full rounded-md border border-neutral-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm"
-          />
-          <p className="mt-1 text-xs text-neutral-500">
-            Unidades de demonstração: {estado.moradores.map((m) => m.unidade).join(", ")}
-          </p>
-        </div>
-
-        <div>
-          <span className="block text-sm font-medium mb-1">Tamanho do pacote</span>
-          <div className="flex gap-2">
-            {(["P", "M", "G"] as const).map((t) => (
-              <button
-                key={t}
-                onClick={() => setTamanho(t)}
-                className={`rounded-md px-4 py-2 text-sm border ${
-                  tamanho === t
-                    ? "border-blue-600 bg-blue-600 text-white"
-                    : "border-neutral-300 dark:border-neutral-700"
-                }`}
-              >
-                {t === "P" ? "Pequeno" : t === "M" ? "Médio" : "Grande"}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <button
-          onClick={confirmar}
-          className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700"
-        >
-          Depositar no locker
-        </button>
-      </div>
-
-      {resultado && (
-        <div
-          className={`rounded-lg border p-4 text-sm ${
-            erro
-              ? "border-amber-400 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200"
-              : "border-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200"
-          }`}
-        >
-          <p>{resultado}</p>
-          {codigoGerado && (
-            <p className="mt-2">
-              Código de retirada do morador:{" "}
-              <span className="font-mono text-base font-bold tracking-widest">{codigoGerado}</span>
+      <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-8">
+        <section className="space-y-6">
+          <div>
+            <h2 className="text-xl font-semibold">Coleta e depósito de encomendas</h2>
+            <p className="text-sm text-neutral-600 dark:text-neutral-400">
+              Você atende vários condomínios. Colete a entrega, receba o código de uso e
+              deposite no locker do condomínio de destino.
             </p>
+          </div>
+
+          <div className="rounded-lg border border-line bg-bg-panel p-5 space-y-4">
+            <div>
+              <label htmlFor="entregador" className="block text-sm font-medium mb-1">
+                Seu nome
+              </label>
+              <input
+                id="entregador"
+                value={entregadorNome}
+                onChange={(e) => setEntregadorNome(e.target.value)}
+                className="w-full rounded-md border border-line bg-bg px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label htmlFor="condominio" className="block text-sm font-medium mb-1">
+                Condomínio de destino
+              </label>
+              <select
+                id="condominio"
+                value={estado.condominioAtivoId}
+                onChange={(e) => aplicar({ ...estado, condominioAtivoId: e.target.value })}
+                className="w-full rounded-md border border-line bg-bg px-3 py-2 text-sm"
+              >
+                {estado.condominios.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nome}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-xs text-ink-dim">
+                Endereço da entrega: {cond.endereco}
+              </p>
+            </div>
+            <div>
+              <label htmlFor="unidade" className="block text-sm font-medium mb-1">
+                Unidade de destino
+              </label>
+              <input
+                id="unidade"
+                value={unidade}
+                onChange={(e) => setUnidade(e.target.value)}
+                placeholder="Ex.: A-101"
+                className="w-40 rounded-md border border-line bg-bg px-3 py-2 text-sm"
+              />
+            </div>
+
+            <button
+              onClick={coletarAgora}
+              className="rounded-md bg-accent px-5 py-2 text-sm font-semibold text-bg hover:bg-accent-strong active:translate-y-px"
+            >
+              Coletar entrega (gera código de uso)
+            </button>
+          </div>
+
+          {coletada && (
+            <div className="rounded-lg border-2 border-accent bg-bg-panel p-5 space-y-3">
+              <h3 className="font-semibold">Entrega {coletada.codigoEntrega}</h3>
+              <dl className="grid grid-cols-1 gap-1 text-sm">
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-dim">Endereço</dt>
+                  <dd className="text-right">{coletada.enderecoEntrega}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-dim">Condomínio</dt>
+                  <dd className="text-right">{coletada.condominioNome}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-dim">Unidade</dt>
+                  <dd className="text-right">{coletada.unidade} · {coletada.moradorNome}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-dim">Código de uso (morador)</dt>
+                  <dd className="font-mono font-bold tracking-widest">{coletada.codigoUso}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-dim">Porta reservada</dt>
+                  <dd className="text-right">
+                    {coletada.portaId ? `Porta ${coletada.portaId}` : "nenhuma ainda"}
+                  </dd>
+                </div>
+              </dl>
+
+              <div>
+                <span className="block text-sm font-medium mb-1">Tamanho do pacote</span>
+                <div className="flex gap-2">
+                  {(["P", "M", "G"] as const).map((t) => (
+                    <button
+                      key={t}
+                      onClick={() => setTamanho(t)}
+                      className={`rounded-md px-4 py-2 text-sm border ${
+                        tamanho === t
+                          ? "border-accent bg-accent text-bg"
+                          : "border-line"
+                      }`}
+                    >
+                      {t === "P" ? "Pequeno" : t === "M" ? "Médio" : "Grande"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-3 pt-1">
+                <button
+                  onClick={abrirAgora}
+                  disabled={!!coletada.portaId}
+                  className="rounded-md border border-accent px-5 py-2 text-sm font-semibold text-accent hover:bg-accent hover:text-bg disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  {coletada.portaId ? `Porta ${coletada.portaId} aberta` : "Abrir porta"}
+                </button>
+                <button
+                  onClick={confirmarAgora}
+                  disabled={!coletada.portaId}
+                  className="rounded-md bg-accent px-5 py-2 text-sm font-semibold text-bg hover:bg-accent-strong active:translate-y-px disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  Confirmar entrega
+                </button>
+              </div>
+            </div>
           )}
-        </div>
-      )}
-    </section>
+
+          {resultado && (
+            <div
+              className={`rounded-lg border p-4 text-sm ${
+                erro
+                  ? "border-amber-400 bg-amber-950/30 text-amber-200"
+                  : "border-emerald-400 bg-emerald-950/30 text-emerald-200"
+              }`}
+            >
+              {resultado}
+            </div>
+          )}
+
+          {pendentesDeConfirmacao.length > 0 && (
+            <div className="text-sm text-ink-dim">
+              Aguardando confirmação:{" "}
+              {pendentesDeConfirmacao
+                .map((e) => `${e.codigoEntrega} (porta ${e.portaId})`)
+                .join(", ")}
+            </div>
+          )}
+        </section>
+      </main>
     </>
   );
 }

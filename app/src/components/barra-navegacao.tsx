@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Perfil } from "@/lib/tipos";
 import { useApp } from "@/lib/estado";
+import { condominioAtivo } from "@/lib/dados";
 
 const abas: { rota: string; perfil: Perfil; rotulo: string }[] = [
   { rota: "/entregador", perfil: "entregador", rotulo: "Entregador" },
@@ -29,7 +30,7 @@ export function BarraNavegacao() {
             <span>Retira<span className="text-blue-600">Box</span></span>
           </Link>
           <span className="hidden sm:inline text-xs text-neutral-500">
-            {estado.condominio.nome}
+            {condominioAtivo(estado).nome}
           </span>
         </div>
         <nav className="flex items-center gap-1">

@@ -5,7 +5,35 @@ export const metadata = {
   title: "Contato | RetiraBox",
 };
 
+// Web3Forms escolhido (250 envios/mês grátis vs 50 do Formspree; sem cartão).
+// A access key é pública por design: roteia o e-mail, não dá acesso à conta.
+// Trocar WEB3FORMS_ACCESS_KEY pela chave real da conta em web3forms.com.
+const WEB3FORMS_ACCESS_KEY = process.env.WEB3FORMS_ACCESS_KEY ?? "TROCAR-PELA-CHAVE-REAL";
+
 export default function Contato() {
+  async function enviar(formData: FormData) {
+    "use server";
+    if (!formData.get("empresa_honeypot")) {
+      await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: "RetiraBox: contato do site",
+          nome: formData.get("nome"),
+          condominio: formData.get("condominio"),
+          cidade: formData.get("cidade"),
+          unidades: formData.get("unidades"),
+          mensagem: formData.get("mensagem"),
+          from_name: "RetiraBox - Site",
+        }),
+      });
+    }
+    // Redireciona para confirmação em qualquer caso (não vaza status ao bot de spam)
+    const { redirect } = await import("next/navigation");
+    redirect("/contato/obrigado");
+  }
+
   return (
     <div className="flex min-h-full flex-col">
       <SiteHeader />
@@ -17,7 +45,10 @@ export default function Contato() {
           Conte o número de unidades e o volume de encomendas do condomínio.
           Dimensionamos o locker e enviamos a proposta.
         </p>
-        <form className="mt-10 space-y-5">
+        <form action={enviar} className="mt-10 space-y-5">
+          <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
+          {/* honeypot anti-spam: humanos não veem, bots preenchem */}
+          <input type="text" name="empresa_honeypot" className="hidden" tabIndex={-1} autoComplete="off" />
           <div>
             <label htmlFor="nome" className="block text-sm font-medium">
               Nome
@@ -75,13 +106,13 @@ export default function Contato() {
           </div>
           <button
             type="submit"
-            className="rounded-md bg-accent px-6 py-3 text-sm font-semibold text-bg hover:bg-accent-strong"
+            className="rounded-md bg-accent px-6 py-3 text-sm font-semibold text-bg hover:bg-accent-strong active:translate-y-px"
           >
             Enviar
           </button>
           <p className="text-xs text-ink-dim">
-            Formulário de demonstração: o envio ainda não está conectado a um
-            sistema de mensagens.
+            Seus dados vão direto para o e-mail da RetiraBox pelo Web3Forms e
+            ficam retidos por 30 dias no histórico do serviço.
           </p>
         </form>
       </main>

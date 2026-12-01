@@ -4,7 +4,7 @@ import { createContext, ReactNode, useContext, useEffect, useMemo, useState } fr
 import { Estado, Evento, Perfil } from "./tipos";
 import { estadoInicial, registrarEvento } from "./dados";
 
-const CHAVE = "retirabox-demo-estado";
+const CHAVE = "retirabox-demo-estado-v2";
 
 type Ctx = {
   estado: Estado;
@@ -24,8 +24,9 @@ function carregar(): Estado {
     if (bruto) {
       const salvo = JSON.parse(bruto) as Estado;
       for (const e of salvo.encomendas) {
-        e.depositadaEm = new Date(e.depositadaEm);
-        e.expiraEm = new Date(e.expiraEm);
+        e.coletadaEm = new Date(e.coletadaEm);
+        if (e.depositadaEm) e.depositadaEm = new Date(e.depositadaEm);
+        if (e.expiraEm) e.expiraEm = new Date(e.expiraEm);
         if (e.retiradaEm) e.retiradaEm = new Date(e.retiradaEm);
       }
       for (const ev of salvo.eventos) ev.quando = new Date(ev.quando);
