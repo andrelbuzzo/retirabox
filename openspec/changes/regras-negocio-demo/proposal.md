@@ -20,3 +20,7 @@ A primeira demo mostrava o caminho feliz abstrato (depósito → código → ret
 - Moradores de demonstração existem só no Jardim Aurora; Ville Real aceita coleta mas recusa unidades não cadastradas (comportamento real esperado: cadastro por condomínio).
 - Encomenda coletada sem porta reservada não expira; o backend real precisa definir TTL de coleta.
 - O painel do síndico lista entregas de todos os condomínios que o entregador coletou na sessão (a filtragem por condomínio do síndico é decisão de backend/multi-tenancy).
+
+## Correção pós-teste (01/12/2026)
+
+O teste do formulário revelou que o Web3Forms free rejeita POST server-side ("This method is not allowed. Use our API in client side"): o Server Action engolia o erro e redirecionava para /obrigado como se tivesse enviado. O envio passou a ser client-side (fetch do navegador), caminho suportado no free, com mensagem de erro visível e botão desabilitado durante o envio. Env validada na Vercel: NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY. Entregabilidade confirmada por POST simulando o browser (success: true); usuário deve confirmar a chegada no e-mail configurado.
