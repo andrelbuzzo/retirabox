@@ -42,6 +42,16 @@ Dados de demonstração: Residencial demo Jardim Aurora, blocos A e B, 8 portas,
 - Modelos comerciais em avaliação: locação vs venda + mensalidade (ver README.md da raiz).
 - Região inicial: Maringá e Londrina.
 
+## Regras de negócio da demo (v2, 01/12/2026)
+
+Especificação completa em `openspec/changes/regras-negocio-demo/proposal.md`. Resumo:
+
+- Coleta gera código de uso único + código da entrega (sigla do condomínio); entregador vê endereço de destino (2 condomínios demo).
+- Depósito em dois passos: "Abrir porta" e "Confirmar entrega".
+- Porta de uso único compartilhada entre apartamentos; volta ao pool na retirada.
+- Painel do síndico mostra entregador e morador de cada entrega.
+- Formulário de contato: Web3Forms (250 envios/mês free, honeypot). **Pendente:** configurar `WEB3FORMS_ACCESS_KEY` na Vercel com a chave real.
+
 ## Próximos passos (ordem sugerida)
 
 1. **Mock do ESP32 em repo GitHub** (decisão do usuário): firmware simulando um locker real para testar integração antes de hardware físico. É a ponte entre a demo e o sistema real.
