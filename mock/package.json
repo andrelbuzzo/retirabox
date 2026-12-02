@@ -1,0 +1,11 @@
+{
+  "name": "retirabox-mock-locker",
+  "version": "1.0.0",
+  "description": "Mock HTTP do locker ESP32 e do backend do RetiraBox (contrato em openspec/changes/contrato-api-locker)",
+  "private": true,
+  "scripts": {
+    "start": "node servidor-cli.js",
+    "demo": "node demo.js",
+    "test": "node --test testes/"
+  }
+}
