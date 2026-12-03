@@ -9,6 +9,7 @@
 - [x] F2.2 Consome as rotas do contrato; sync offline testável (10/10 testes, cenário demo de ponta a ponta)
 
 ## F3. Backend real
-- [ ] F3.1 Banco: condomínios, lockers, portas, entregas, eventos, usuários
-- [ ] F3.2 Implementar rotas do contrato + auth de usuários
-- [ ] F3.3 Notificação no confirmar (provedor a decidir: WhatsApp vs SMS)
+- [x] F3.1 Banco: condomínios, lockers, portas, entregas, eventos, usuários (Prisma + SQLite em server/, 780809c)
+- [x] F3.2 Implementar rotas do contrato + auth de usuários (Fastify, JWT + API key por locker, código offline determinístico, 20/20 testes reutilizando os cenários do mock, b1b72d2/6879bcc)
+- [x] F3.3 Notificação no confirmar: provedor Evolution API (WhatsApp self-hosted) implementado plugável com fallback 'log' para testes (a097682, README-notificacao.md)
+- [x] F3.4 Containerização e documentação: Dockerfile multi-stage, docker-compose (SQLite em volume), .env.example, README de arquitetura (433b9ed, c81eb43, 9e2d8b9)
