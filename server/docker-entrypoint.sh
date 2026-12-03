@@ -7,4 +7,4 @@ if [ "$DATABASE_URL" = "file:/data/retirabox.db" ]; then
   npx prisma db push --skip-generate
 fi
 
-exec node dist/server.js
+exec node dist/src/server.js
