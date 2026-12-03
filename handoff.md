@@ -2,6 +2,10 @@
 
 Atualizado em 03/12/2026. Continuar a partir daqui em nova sessão.
 
+## Regra permanente de orquestração (03/12/2026)
+
+**Agentes e subagentes NUNCA usam o OpenCode CLI nem qualquer outra IA/CLI externa sem aprovação explícita do André, por tarefa.** O OpenCode trava e entra em loop de polling (causou 2 horas de espera idle na fase F3 deste projeto). Trabalho delegado usa somente as ferramentas nativas do Hermes (terminal, execute_code, delegate_task, etc.). Em nova sessão, esta regra vale mesmo sem ser relida: foi registrada no handoff e nos lembretes persistentes.
+
 ## Estado do produto (tudo no repo D:/Projetos/retirabox, branch master)
 
 | Módulo | O que é | Estado |
@@ -39,6 +43,7 @@ Atualizado em 03/12/2026. Continuar a partir daqui em nova sessão.
 - Vercel: NUNCA criar projeto com CLI a partir da raiz (preset "Other", deploy estático vazio). Se root/framework errarem: PATCH `https://api.vercel.com/v9/projects/<id>?teamId=<team>` com `{"rootDirectory":"app","framework":"nextjs"}`. Token do CLI em `C:/Users/andre/AppData/Roaming/com.vercel.cli/Data/auth.json`.
 - `ssoProtection` do time dá 404 anônimo com deployment READY: desligar via PATCH `{"ssoProtection": null}` no projeto.
 - Autor de commit SEMPRE `André Buzzo <1138225+andrelbuzzo@users.noreply.github.com>` (git -c); outro e-mail bloqueia o build da Vercel.
+- OpenCode CLI proibido sem aprovação explícita (ver regra permanente acima): trava em loop.
 - Subagente tech-lead: depois de terminar o trabalho, ele pode ficar preso em loop de polling do OpenCode daemon (esperas de 200-290s). Se o log mostrar blocos longos repetidos com a árvore remota já igual à local, pare o subagente (delegate_task stop) e assuma a validação final.
 - Servidor `next start`/mock rodando serve build antigo: matar o PID da porta (netstat -ano | grep <porta>, taskkill /F /PID com barra simples) antes de revalidar.
 - Trello API via curl subprocess (urllib toma 403 da CloudFront); token em `C:/Users/andre/AppData/Local/hermes/mcp-tokens/trello.json` (expira ~8h, tem refresh).
