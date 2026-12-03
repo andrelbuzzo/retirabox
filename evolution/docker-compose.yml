@@ -30,6 +30,10 @@ services:
     restart: unless-stopped
     ports:
       - "8081:80"
+    # Fix temporario: imagem latest vem com nginx.conf invalido (gzip_proxied
+    # must-revalidate). Ver evolution-manager-v2 issue 18 / commit 5f24017.
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/nginx.conf:ro
     environment:
       API_URL: http://localhost:8085
       API_KEY: retirabox-demo
