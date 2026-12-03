@@ -1,5 +1,5 @@
 // Schema Prisma do backend real do RetiraBox.
-// Stack: Node.js + TypeScript + Fastify + Prisma. SQLite em dev (server/dev.db).
+// Stack: Node.js + TypeScript + Fastify + Prisma. Postgres em dev (container `irmana-db`, db `retirabox`).
 // Entidades exigidas: condominios, lockers, portas, entregas, eventos, usuarios.
 // Tabelas auxiliares: comandos (fila do contrato) e contadores (sequencias).
 
@@ -8,7 +8,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

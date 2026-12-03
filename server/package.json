@@ -11,6 +11,7 @@
     "prisma:push": "npx prisma db push"
   },
   "dependencies": {
+    "@fastify/cors": "^11.4.3",
     "@prisma/client": "^6.19.1",
     "fastify": "^5.12.8"
   },

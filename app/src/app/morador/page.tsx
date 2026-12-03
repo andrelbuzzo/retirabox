@@ -3,28 +3,31 @@
 import { useState } from "react";
 import { BarraNavegacao } from "@/components/barra-navegacao";
 import { useApp } from "@/lib/estado";
-import { retirar } from "@/lib/dados";
 
 export default function PaginaMorador() {
-  const { estado, aplicar, aplicarEvento } = useApp();
+  const { estado, retirarRemoto } = useApp();
   const [codigo, setCodigo] = useState("");
   const [resultado, setResultado] = useState<string | null>(null);
   const [erro, setErro] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
 
-  function retirarAgora() {
+  async function retirarAgora() {
     setErro(false);
     setResultado(null);
-    const r = retirar(estado, codigo);
-    aplicarEvento(r.evento.tipo, r.evento.descricao);
-    aplicar({ ...estado });
-    if (r.ok && r.encomenda) {
-      setResultado(
-        `Porta ${r.portaAberta} aberta. Retire a entrega e feche a porta. Ela volta ao pool para o próximo apartamento.`,
-      );
-      setCodigo("");
-    } else {
-      setResultado(r.evento.descricao);
-      setErro(true);
+    setOcupado(true);
+    try {
+      const r = await retirarRemoto(codigo);
+      if (r.ok) {
+        setResultado(
+          `${r.mensagem}. Retire a entrega e feche a porta. Ela volta ao pool para o próximo apartamento.`,
+        );
+        setCodigo("");
+      } else {
+        setResultado(r.mensagem);
+        setErro(true);
+      }
+    } finally {
+      setOcupado(false);
     }
   }
 
@@ -58,9 +61,10 @@ export default function PaginaMorador() {
             </div>
             <button
               onClick={retirarAgora}
-              className="rounded-md bg-accent px-5 py-2 text-sm font-semibold text-bg hover:bg-accent-strong active:translate-y-px"
+              disabled={ocupado || codigo.length < 4}
+              className="rounded-md bg-accent px-5 py-2 text-sm font-semibold text-bg hover:bg-accent-strong active:translate-y-px disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              Abrir minha porta
+              {ocupado ? "Abrindo..." : "Abrir minha porta"}
             </button>
           </div>
 

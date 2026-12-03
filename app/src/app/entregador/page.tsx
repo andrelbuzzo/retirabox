@@ -3,67 +3,75 @@
 import { useState } from "react";
 import { BarraNavegacao } from "@/components/barra-navegacao";
 import { useApp } from "@/lib/estado";
-import { coletar, abrirPorta, confirmarEntrega, condominioAtivo } from "@/lib/dados";
+import { condominioAtivo } from "@/lib/dados";
 import { Porta, Encomenda } from "@/lib/tipos";
 
 export default function PaginaEntregador() {
-  const { estado, aplicar, aplicarEvento } = useApp();
+  const { estado, aplicar, coletarRemoto, abrirPortaRemoto, confirmarRemoto } = useApp();
   const [unidade, setUnidade] = useState("");
   const [entregadorNome, setEntregadorNome] = useState("João Entregas");
   const [tamanho, setTamanho] = useState<Porta["tamanho"]>("M");
   const [coletada, setColetada] = useState<Encomenda | null>(null);
   const [resultado, setResultado] = useState<string | null>(null);
   const [erro, setErro] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
 
   function registrarErro(msg: string) {
     setResultado(msg);
     setErro(true);
   }
 
-  function coletarAgora() {
+  async function coletarAgora() {
     const u = unidade.trim().toUpperCase();
     if (!u) return registrarErro("Informe a unidade de destino.");
     setErro(false);
     setResultado(null);
-    const r = coletar(estado, estado.condominioAtivoId, u, entregadorNome || "Entregador");
-    aplicarEvento(r.evento.tipo, r.evento.descricao);
-    if (r.ok && r.encomenda) {
-      aplicar({ ...estado, encomendas: [...estado.encomendas, r.encomenda!] });
-      setColetada(r.encomenda);
-      setResultado(null);
-    } else {
-      registrarErro(r.evento.descricao);
+    setOcupado(true);
+    try {
+      const r = await coletarRemoto(estado.condominioAtivoId, u, entregadorNome || "Entregador");
+      if (r.ok && r.encomenda) {
+        setColetada(r.encomenda);
+      } else {
+        registrarErro(r.mensagem);
+      }
+    } finally {
+      setOcupado(false);
     }
   }
 
-  function abrirAgora() {
+  async function abrirAgora() {
     if (!coletada) return;
     setErro(false);
     setResultado(null);
-    const r = abrirPorta(estado, coletada.id, tamanho);
-    aplicarEvento(r.evento.tipo, r.evento.descricao);
-    aplicar({ ...estado });
-    if (r.ok && r.encomenda) {
-      setColetada({ ...r.encomenda });
-    } else {
-      registrarErro(r.evento.descricao);
+    setOcupado(true);
+    try {
+      const r = await abrirPortaRemoto(coletada.id, tamanho);
+      if (r.ok && r.encomenda) {
+        setColetada({ ...r.encomenda });
+      } else {
+        registrarErro(r.mensagem);
+      }
+    } finally {
+      setOcupado(false);
     }
   }
 
-  function confirmarAgora() {
+  async function confirmarAgora() {
     if (!coletada) return;
     setErro(false);
     setResultado(null);
-    const r = confirmarEntrega(estado, coletada.id);
-    aplicarEvento(r.evento.tipo, r.evento.descricao);
-    if (r.notificacao) aplicarEvento(r.notificacao.tipo, r.notificacao.descricao);
-    aplicar({ ...estado });
-    if (r.ok) {
-      setColetada(null);
-      setUnidade("");
-      setResultado(`Entrega confirmada. O morador ${coletada.moradorNome} recebeu o código de uso.`);
-    } else {
-      registrarErro(r.evento.descricao);
+    setOcupado(true);
+    try {
+      const r = await confirmarRemoto(coletada.id);
+      if (r.ok) {
+        setColetada(null);
+        setUnidade("");
+        setResultado(`Entrega confirmada. O morador da unidade ${coletada.unidade} recebeu o código de uso.`);
+      } else {
+        registrarErro(r.mensagem);
+      }
+    } finally {
+      setOcupado(false);
     }
   }
 
@@ -130,9 +138,10 @@ export default function PaginaEntregador() {
 
             <button
               onClick={coletarAgora}
-              className="rounded-md bg-accent px-5 py-2 text-sm font-semibold text-bg hover:bg-accent-strong active:translate-y-px"
+              disabled={ocupado}
+              className="rounded-md bg-accent px-5 py-2 text-sm font-semibold text-bg hover:bg-accent-strong active:translate-y-px disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              Coletar entrega (gera código de uso)
+              {ocupado ? "Coletando..." : "Coletar entrega (gera código de uso)"}
             </button>
           </div>
 
@@ -186,17 +195,17 @@ export default function PaginaEntregador() {
               <div className="flex flex-wrap gap-3 pt-1">
                 <button
                   onClick={abrirAgora}
-                  disabled={!!coletada.portaId}
+                  disabled={!!coletada.portaId || ocupado}
                   className="rounded-md border border-accent px-5 py-2 text-sm font-semibold text-accent hover:bg-accent hover:text-bg disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {coletada.portaId ? `Porta ${coletada.portaId} aberta` : "Abrir porta"}
                 </button>
                 <button
                   onClick={confirmarAgora}
-                  disabled={!coletada.portaId}
+                  disabled={!coletada.portaId || ocupado}
                   className="rounded-md bg-accent px-5 py-2 text-sm font-semibold text-bg hover:bg-accent-strong active:translate-y-px disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  Confirmar entrega
+                  {ocupado ? "Processando..." : "Confirmar entrega"}
                 </button>
               </div>
             </div>

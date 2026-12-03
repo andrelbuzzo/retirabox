@@ -1,14 +1,16 @@
-# RetiraBox: backend real + banco.
+# RetiraBox: backend real (banco Postgres externo, container `irmana-db`).
 #
 #   docker compose up --build
 #
 # server: Fastify + Prisma na porta 4000 (mapeada para o host).
-# banco:  SQLite em volume nomeado `retirabox-data` montado em /data (dev; ver README).
-#         O entrypoint roda `prisma db push` no volume vazio antes de subir.
+# banco:  Postgres no container `irmana-db` (postgres:18-alpine, porta do host 5434),
+#         database `retirabox` (user/senha retirabox). O entrypoint roda `prisma db push`
+#         antes de subir. Nao sobe banco proprio.
 #
 # Variaveis opcionais no ambiente (ou num .env na raiz; ver server/.env.example):
 #   JWT_SECRET, NOTIFICACAO_PROVIDER, EVOLUTION_API_URL, EVOLUTION_INSTANCE, EVOLUTION_API_TOKEN
 #   SERVER_PORT (porta no host; container sempre escuta 4000)
+#   DATABASE_URL (default: host.docker.internal:5434; ajuste se o banco rodar em outro lugar)
 
 name: retirabox
 
@@ -23,18 +25,16 @@ services:
     environment:
       NODE_ENV: production
       PORT: "4000"
-      DATABASE_URL: file:/data/retirabox.db
+      DATABASE_URL: "${DATABASE_URL:-postgresql://retirabox:retirabox@host.docker.internal:5434/retirabox}"
       JWT_SECRET: "${JWT_SECRET:-dev-secret-retirabox}"
+      CORS_ORIGIN: "${CORS_ORIGIN:-http://localhost:3000,https://retirabox.vercel.app}"
       NOTIFICACAO_PROVIDER: "${NOTIFICACAO_PROVIDER:-log}"
       EVOLUTION_API_URL: "${EVOLUTION_API_URL:-}"
       EVOLUTION_INSTANCE: "${EVOLUTION_INSTANCE:-}"
       EVOLUTION_API_TOKEN: "${EVOLUTION_API_TOKEN:-}"
-    volumes:
-      - retirabox-data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     restart: unless-stopped
 
   # Frontend Next.js (app/) como servico OPCIONAL: ver secao "app" do README.
   # app/ nao tem Dockerfile; rode `npm run dev` localmente (porta 3000).
-
-volumes:
-  retirabox-data:

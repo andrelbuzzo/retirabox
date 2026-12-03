@@ -3,6 +3,7 @@
 // Erros padronizados { erro, detalhe? } com 400/401/404/409/410/422.
 // Auth: x-api-key por locker (device) + JWT usuario (gestao).
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
+import cors from "@fastify/cors";
 import { randomBytes } from "node:crypto";
 import { prisma } from "./db";
 import { seed } from "./seed";
@@ -89,6 +90,10 @@ function portaLivre(locker: LockerComPortas, tamanhoMin?: string): Porta | undef
 
 export async function buildApp(notificador?: Notificador): Promise<FastifyInstance> {
   const app = Fastify({ logger: false });
+  // CORS: a demo (Vercel/localhost:3000) chama esta API direto do navegador.
+  const corsOrigin = process.env.CORS_ORIGIN?.split(",").filter(Boolean)
+    ?? ["http://localhost:3000", "https://retirabox.vercel.app"];
+  await app.register(cors, { origin: corsOrigin });
   // Notificacao ao morador apos confirmar (F3.3). Provedor plugavel; injetavel em testes.
   const notificadorAtivo = notificador ?? criarNotificador();
 
