@@ -2,6 +2,68 @@
 
 RetiraBox é o nome escolhido para o produto de armários inteligentes de encomendas para condomínios residenciais. Este repositório está na fase de planejamento de produto; decisões técnicas e comerciais abaixo são hipóteses ou direcionamentos iniciais, não especificações finais.
 
+## Arquitetura atual
+
+O repositório tem três partes que funcionam de forma independente:
+
+- **`app/`**: landing e demo navegável em Next.js. A demo guarda os dados no `sessionStorage` do navegador; não tem backend, login nem persistência real. Ver [app/README.md](app/README.md).
+- **`mock/`**: mock HTTP de referência do contrato, em Node puro, sem dependências externas. Inclui backend mock (`servidor.js`) e simulador do locker ESP32 (`device.js`), com cenário demo e testes E2E. Porta 4010. Ver [mock/README.md](mock/README.md).
+- **`server/`**: backend real em Node + TypeScript + Fastify + Prisma. SQLite em `server/dev.db` (dev) ou `/data/retirabox.db` no container. Mesmos caminhos, payloads e códigos de erro do contrato em `openspec/changes/contrato-api-locker`; auth por API key por locker (`x-api-key`) para device e JWT (HS256) para gestão; notificação ao morador plugável (`log` ou Evolution API). Porta 4000. Ver [server/README-notificacao.md](server/README-notificacao.md) e [server/.env.example](server/.env.example).
+
+Contrato de API: `openspec/changes/contrato-api-locker`.
+
+Decisão de banco no backend real: SQLite (Prisma provider `sqlite`). Em dev, arquivo `server/dev.db`. No Docker, arquivo em volume nomeado (`retirabox-data:/data`), com `prisma db push` rodando no entrypoint do container. Postgres fica como evolução futura; seria preciso trocar o provider no `schema.prisma` e usar um serviço `db` no compose.
+
+## Como rodar
+
+Requisitos: Node.js 26 e npm. Docker Desktop para os comandos Docker.
+
+### app/ (landing + demo, porta 3000)
+
+```bash
+cd app
+npm install
+npm run dev                  # desenvolvimento
+npm run build && npm start   # produção local
+npm run lint
+```
+
+`app/` não tem script de testes.
+
+### mock/ (mock HTTP de referência, porta 4010)
+
+```bash
+cd mock
+npm install      # sem dependências externas
+npm test         # testes E2E (node --test); sobem o próprio servidor
+npm start        # backend mock em http://localhost:4010
+npm run demo     # cenário demo (com npm start rodando em outro terminal)
+```
+
+### server/ (backend real, porta 4000)
+
+```bash
+cd server
+npm install
+cp .env.example .env   # ajustar; ver server/.env.example
+npx prisma db push     # cria/atualiza o schema SQLite (server/dev.db)
+npm test               # build + prisma db push + node --test
+npm run build          # prisma generate + tsc -> dist/
+npm start              # node dist/src/server.js em http://localhost:4000
+```
+
+Variáveis de ambiente: `DATABASE_URL`, `JWT_SECRET`, `PORT`, `NOTIFICACAO_PROVIDER=log|evolution`, `EVOLUTION_API_URL`, `EVOLUTION_INSTANCE`, `EVOLUTION_API_TOKEN`. Detalhes em [server/.env.example](server/.env.example) e [server/README-notificacao.md](server/README-notificacao.md).
+
+### Docker
+
+```bash
+docker compose up --build   # server na porta 4000; SQLite no volume retirabox-data
+docker compose down         # mantém o volume; `docker compose down -v` apaga o banco
+docker build server/        # build só do backend (server/Dockerfile, Node 26 slim, multi-stage)
+```
+
+No container, `prisma db push` roda no entrypoint antes do servidor subir. `PORT` dentro do container é 4000; `SERVER_PORT` muda a porta exposta no host. Segredos como `JWT_SECRET` são passados por variável de ambiente, nunca embutidos na imagem.
+
 ## Visão do produto
 
 Oferecer aos condomínios uma forma confiável de receber, registrar e disponibilizar encomendas para retirada pelos moradores, reduzindo o trabalho manual da portaria e dando rastreabilidade à operação.
