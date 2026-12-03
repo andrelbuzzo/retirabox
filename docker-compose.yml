@@ -1,0 +1,40 @@
+# RetiraBox: backend real + banco.
+#
+#   docker compose up --build
+#
+# server: Fastify + Prisma na porta 4000 (mapeada para o host).
+# banco:  SQLite em volume nomeado `retirabox-data` montado em /data (dev; ver README).
+#         O entrypoint roda `prisma db push` no volume vazio antes de subir.
+#
+# Variaveis opcionais no ambiente (ou num .env na raiz; ver server/.env.example):
+#   JWT_SECRET, NOTIFICACAO_PROVIDER, EVOLUTION_API_URL, EVOLUTION_INSTANCE, EVOLUTION_API_TOKEN
+#   SERVER_PORT (porta no host; container sempre escuta 4000)
+
+name: retirabox
+
+services:
+  server:
+    build:
+      context: ./server
+    image: retirabox-server:latest
+    container_name: retirabox-server
+    ports:
+      - "${SERVER_PORT:-4000}:4000"
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      DATABASE_URL: file:/data/retirabox.db
+      JWT_SECRET: "${JWT_SECRET:-dev-secret-retirabox}"
+      NOTIFICACAO_PROVIDER: "${NOTIFICACAO_PROVIDER:-log}"
+      EVOLUTION_API_URL: "${EVOLUTION_API_URL:-}"
+      EVOLUTION_INSTANCE: "${EVOLUTION_INSTANCE:-}"
+      EVOLUTION_API_TOKEN: "${EVOLUTION_API_TOKEN:-}"
+    volumes:
+      - retirabox-data:/data
+    restart: unless-stopped
+
+  # Frontend Next.js (app/) como servico OPCIONAL: ver secao "app" do README.
+  # app/ nao tem Dockerfile; rode `npm run dev` localmente (porta 3000).
+
+volumes:
+  retirabox-data:
