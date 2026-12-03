@@ -1,0 +1,137 @@
+// Schema Prisma do backend real do RetiraBox.
+// Stack: Node.js + TypeScript + Fastify + Prisma. SQLite em dev (server/dev.db).
+// Entidades exigidas: condominios, lockers, portas, entregas, eventos, usuarios.
+// Tabelas auxiliares: comandos (fila do contrato) e contadores (sequencias).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Papel {
+  sindico
+  morador
+  entregador
+  admin
+}
+
+enum EstadoPorta {
+  livre
+  reservada
+  ocupada
+  manutencao
+}
+
+model Condominio {
+  id        String   @id
+  nome      String
+  endereco  String
+  // Unidades cadastradas como JSON array de strings (SQLite sem tipo Json).
+  unidades  String
+  lockers   Locker[]
+  entregas  Entrega[]
+  usuarios  Usuario[]
+
+  @@map("condominios")
+}
+
+model Locker {
+  id            String   @id
+  nome          String
+  condominioId  String
+  condominio    Condominio @relation(fields: [condominioId], references: [id])
+  apiKey        String   @unique
+  // TTL de retirada em ms. Default 72h.
+  ttlRetiradaMs Int      @default(259200000)
+  portas        Porta[]
+  eventos       Evento[]
+  comandos      Comando[]
+  entregas      Entrega[]
+
+  @@map("lockers")
+}
+
+model Porta {
+  // id numerico por locker, como no contrato (1..quantidadePortas).
+  id        Int        @default(1)
+  lockerId  String
+  locker    Locker     @relation(fields: [lockerId], references: [id])
+  tamanho   String     @default("P") // P | M | G
+  estado    EstadoPorta @default(livre)
+  entregaId String?
+
+  @@id([lockerId, id])
+  @@map("portas")
+}
+
+model Entrega {
+  id             String   @id
+  codigoEntrega  String
+  condominioId   String
+  condominioNome String
+  enderecoEntrega String
+  unidade        String
+  entregadorNome String
+  codigoUso      String
+  // Locker e porta onde a entrega foi depositada (nulo ate abrir).
+  lockerId       String?
+  portaId        Int?
+  condominio     Condominio @relation(fields: [condominioId], references: [id])
+  locker         Locker?   @relation(fields: [lockerId], references: [id])
+  depositadaEm   DateTime?
+  expiraEm       DateTime?
+  retiradaEm     DateTime?
+
+  @@map("entregas")
+}
+
+model Evento {
+  id          String   @id
+  lockerId    String
+  locker      Locker   @relation(fields: [lockerId], references: [id])
+  tipo        String
+  portaId     Int?
+  descricao   String?
+  quando      DateTime
+  recebidoEm  DateTime @default(now())
+
+  @@map("eventos")
+}
+
+model Usuario {
+  id           String  @id
+  nome         String
+  email        String  @unique
+  senhaHash    String
+  papel        Papel   @default(morador)
+  condominioId String?
+  unidade      String?
+  condominio   Condominio? @relation(fields: [condominioId], references: [id])
+
+  @@map("usuarios")
+}
+
+model Comando {
+  id          String   @id
+  lockerId    String
+  locker      Locker   @relation(fields: [lockerId], references: [id])
+  tipo        String
+  // payload JSON serializado
+  payload     String   @default("{}")
+  pendente    Boolean  @default(true)
+  criadoEm    DateTime @default(now())
+  executadoEm DateTime?
+
+  @@map("comandos")
+}
+
+model Contador {
+  nome  String @id
+  valor Int    @default(0)
+
+  @@map("contadores")
+}

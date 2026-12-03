@@ -1,0 +1,61 @@
+// Seed idempotente: condominios da demo + admin.
+import { prisma } from "./db";
+import { hashSenha } from "./auth";
+
+export async function seed(): Promise<void> {
+  await prisma.condominio.upsert({
+    where: { id: "c-1" },
+    update: {},
+    create: {
+      id: "c-1",
+      nome: "Residencial demo Jardim Aurora",
+      endereco: "Av. Tiradentes, 1250, Zona 7, Maringá/PR",
+      unidades: JSON.stringify(["A-101", "A-202", "B-101", "B-303"]),
+    },
+  });
+  await prisma.condominio.upsert({
+    where: { id: "c-2" },
+    update: {},
+    create: {
+      id: "c-2",
+      nome: "Condomínio demo Ville Real",
+      endereco: "Rua Néo Alves Martins, 3400, Zona 4, Maringá/PR",
+      unidades: JSON.stringify(["A-101"]),
+    },
+  });
+
+  await prisma.usuario.upsert({
+    where: { email: "admin@retirabox.local" },
+    update: {},
+    create: {
+      id: "u-admin",
+      nome: "Admin",
+      email: "admin@retirabox.local",
+      senhaHash: hashSenha("admin"),
+      papel: "admin",
+      condominioId: "c-1",
+    },
+  });
+
+  // seqEntrega comeca em 100, como no mock.
+  await prisma.contador.upsert({
+    where: { nome: "seqEntrega" },
+    update: {},
+    create: { nome: "seqEntrega", valor: 100 },
+  });
+}
+
+// Limpa tudo e re-seeda (usado entre testes).
+export async function resetDb(): Promise<void> {
+  await prisma.$transaction([
+    prisma.evento.deleteMany(),
+    prisma.comando.deleteMany(),
+    prisma.entrega.deleteMany(),
+    prisma.porta.deleteMany(),
+    prisma.locker.deleteMany(),
+    prisma.usuario.deleteMany(),
+    prisma.condominio.deleteMany(),
+    prisma.contador.deleteMany(),
+  ]);
+  await seed();
+}
