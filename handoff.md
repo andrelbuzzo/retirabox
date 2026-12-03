@@ -12,7 +12,7 @@ Atualizado em 03/12/2026. Continuar a partir daqui em nova sessão.
 |---|---|---|
 | `app/` | Landing + demo navegável (Next.js 16). Landing pública, demo com regras v2, contato via Web3Forms | NO AR: https://retirabox.vercel.app (Vercel, projeto `retirabox`, root `app`) |
 | `mock/` | Mock HTTP do locker ESP32: backend das rotas do contrato + simulador do device. Node puro, porta 4010 | ✅ 10/10 testes; `npm start` + `npm run demo` |
-| `server/` | Backend real: Fastify + Prisma + SQLite. Rotas do contrato idênticas ao mock, JWT por perfil + API key por locker, códigos reais, código offline determinístico, notificação plugável (Evolution API/log) | ✅ 20/20 testes; `npm test`; Dockerfile + docker-compose prontos |
+| `server/` | Backend real: Fastify + Prisma + SQLite. Rotas do contrato idênticas ao mock, JWT por perfil + API key por locker, códigos reais, código offline determinístico, notificação plugável (Evolution API/log) | ✅ 20/20 testes; `npm test`; ✅ container validado ponta a ponta (03/12/2026): build, schema no volume, seed e ciclo completo de entrega via HTTP |
 | `openspec/` | Especificações: `mvp-demo` (demo), `regras-negocio-demo` (regras v2 + Web3Forms), `contrato-api-locker` (contrato da API, F1 a F3 concluídas) | Fonte de verdade das decisões |
 
 ## Como rodar
@@ -20,7 +20,7 @@ Atualizado em 03/12/2026. Continuar a partir daqui em nova sessão.
 - Demo local: `cd app && npm install && npm run dev` (porta 3000)
 - Deploy demo: `npx vercel --prod --yes --project retirabox` da raiz (o projeto Vercel já está com root=app, framework=nextjs)
 - Mock: `cd mock && npm start` (servidor 4010) + `npm run demo` (outro terminal)
-- Backend: `cd server && npm install && npx prisma generate && npm test` (20 testes); container: `docker compose up --build` na raiz (NUNCA subiu ainda: validar na primeira vez)
+- Backend: `cd server && npm install && npx prisma generate && npm test` (20 testes); container: `docker compose up --build` na raiz (validado ponta a ponta em 03/12/2026, incluindo fix do entrypoint para `dist/src/server.js`)
 
 ## Contrato e testes
 
@@ -56,7 +56,7 @@ https://trello.com/b/6b20s9gn/retirabox (id `6b0def59333542a52970fcc6`, workspac
 
 ## Próximos passos (ordem sugerida)
 
-1. **Validar o container de ponta a ponta**: `docker compose up --build` na raiz nunca subiu. Confirmar que o backend sobe, aplica o schema no volume e responde nas rotas.
+1. ~~**Validar o container de ponta a ponta**~~ ✅ Feito (03/12/2026): `docker compose up --build` sobe, aplica o schema no volume `retirabox-data`, roda seed e respondeu o ciclo completo (login JWT, registrar locker, coleta, abrir porta, confirmar, retirada com código 1234, config do device). Fix aplicado no `docker-entrypoint.sh` (`dist/server.js` -> `dist/src/server.js`), commit ac3d910 já no master.
 2. **Migrar a demo para o backend real** (card em Backlog): trocar o `sessionStorage` do `app/src/lib/estado.tsx` por chamadas às rotas do server. Manter botão "Reiniciar demo" em modo demo. É a ponte entre o material de venda e o sistema real.
 3. **Evolution API em produção** quando for ativar WhatsApp: instância self-hosted + credenciais (`EVOLUTION_API_URL`, `EVOLUTION_INSTANCE`, `EVOLUTION_API_TOKEN` em server/.env.example).
 4. **Deploy do backend**: decidir onde (hoje só local/Docker; o EC2/AWS do usuário é candidato; Vercel Hobby não serve para o backend com SQLite em volume).
