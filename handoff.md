@@ -1,4 +1,4 @@
-# Handoff — RetiraBox
+# Handoff: RetiraBox
 
 Atualizado em 03/12/2026. Continuar a partir daqui em nova sessão.
 
@@ -36,7 +36,7 @@ Atualizado em 03/12/2026. Continuar a partir daqui em nova sessão.
 - Notificação: Evolution API (WhatsApp self-hosted, gratuita) plugável com fallback `log`. Credenciais pendentes para produção.
 - Modelos/valores da landing são os das imagens do usuário (Torre Start/Standard/Combo), sem arredondamento.
 - Porta de uso único compartilhada entre apartamentos; depósito em dois botões (abrir porta / confirmar entrega); entregador atende vários condomínios e vê o endereço de destino.
-- Regra permanente: todo texto (UI, docs, commits) passa pelo humanizer: `bash C:/Users/andre/AppData/Local/hermes/skills/creative/humanizer/scripts/check-vices.sh <alvo>` + grep de em dash (—). Zero em dash em entregas.
+- Regra permanente: todo texto (UI, docs, commits) passa pelo humanizer: `bash C:/Users/andre/AppData/Local/hermes/skills/creative/humanizer/scripts/check-vices.sh <alvo>` + grep pelo caractere de travessao. Zero travessao em entregas.
 
 ## Armadilhas do ambiente (reincidentes)
 
