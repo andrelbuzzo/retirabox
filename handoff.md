@@ -57,7 +57,7 @@ https://trello.com/b/6b20s9gn/retirabox (id `6b0def59333542a52970fcc6`, workspac
 ## Próximos passos (ordem sugerida)
 
 1. ~~**Validar o container de ponta a ponta**~~ ✅ Feito (03/12/2026): `docker compose up --build` sobe, aplica o schema no volume `retirabox-data`, roda seed e respondeu o ciclo completo (login JWT, registrar locker, coleta, abrir porta, confirmar, retirada com código 1234, config do device). Fix aplicado no `docker-entrypoint.sh` (`dist/server.js` -> `dist/src/server.js`), commit ac3d910 já no master.
-2. ~~**Migrar a demo para o backend real**~~ ✅ Feito (03/12/2026): demo (`app/`) chama as rotas do server via `app/src/lib/api.ts` (coleta, abrir porta, confirmar, retirada). Sessao demo persiste em sessionStorage (locker exclusivo por sessao, login JWT admin seed). "Reiniciar demo" limpa a sessao. CORS adicionado ao server (@fastify/cors, origens localhost:3000 + vercel.app, configuravel via CORS_ORIGIN). Banco migrado de SQLite para Postgres no container `irmana-db` (porta 5434, database `retirabox`); `dbg-pg` nao e do sistema. 20/20 testes no Postgres; fluxo E2E validado no navegador. Commit 4f69029.
+2. ~~**Migrar a demo para o backend real**~~ ✅ Feito (03/12/2026): demo (`app/`) chama as rotas do server via `app/src/lib/api.ts` (coleta, abrir porta, confirmar, retirada). Sessao demo persiste em sessionStorage (locker exclusivo por sessao, login JWT admin seed). "Reiniciar demo" limpa a sessao. CORS adicionado ao server (@fastify/cors, origens localhost:3000 + vercel.app, configuravel via CORS_ORIGIN). Banco migrado de SQLite para Postgres (então no container `irmana-db`, hoje Postgres 19 nativo na 5432); `dbg-pg` nao e do sistema. 20/20 testes no Postgres; fluxo E2E validado no navegador. Commit 4f69029.
 3. **Evolution API em produção** quando for ativar WhatsApp: instância self-hosted + credenciais (`EVOLUTION_API_URL`, `EVOLUTION_INSTANCE`, `EVOLUTION_API_TOKEN` em server/.env.example).
 4. **Deploy do backend**: decidir onde (hoje só local/Docker; o EC2/AWS do usuário é candidato; Vercel Hobby não serve para o backend com SQLite em volume).
 5. **Validação comercial** (sócio comercial): entrevistas em Maringá/Londrina com a landing como material; usar os cards de validação do Trello.
@@ -67,3 +67,23 @@ https://trello.com/b/6b20s9gn/retirabox (id `6b0def59333542a52970fcc6`, workspac
 - Locação vs venda; período de sistema incluído na compra (6 ou 12 meses).
 - Instância da Evolution API: quem mantém e onde roda.
 - Marca RetiraBox: só produto ou também empresa futura; domínios (disponíveis em 29/11/2026) e registro no INPI.
+
+### Banco: Postgres nativo, sem container (03/12/2026)
+
+O container `irmana-db` foi **descontinuado**. O projeto passou a usar o
+**PostgreSQL 19 nativo do Windows** (porta 5432, database `retirabox`,
+role/senha `retirabox`). Dados migrados por dump/restore (8 tabelas, contagens
+conferidas: condominios=2, contadores=1, usuarios=1).
+
+Ajustado: `docker-compose.yml` (DATABASE_URL default → 5432), `server/.env`,
+`server/.env.example` e o comentário em `server/src/db.ts`. Como o server roda em
+container, ele alcança o banco do host por `host.docker.internal:5432`.
+
+**Atenção ao recriar**: `docker compose up -d` reaproveita a env antiga do
+container existente. Depois de mudar `DATABASE_URL`, use
+`docker compose up -d --force-recreate server` — sem isso o container continua
+apontando para a porta velha e o sintoma é confuso (banco "sincronizado" contra
+o banco errado).
+
+Validado: `npm test` 20/20 contra o banco local, e a API responde (401 de apiKey,
+que é autorização funcionando — ou seja, leu o banco).

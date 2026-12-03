@@ -1,7 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 
 // Banco via DATABASE_URL. Em dev local: Postgres no container `irmana-db`
-// (localhost:5434, database `retirabox`), ver server/.env.example.
+// (localhost:5432, database `retirabox`), ver server/.env.example.
 // Sem DATABASE_URL, cai para SQLite local (server/dev.db), comportamento antigo preservado.
 const SQLITE_FALLBACK = "file:dev.db";
 

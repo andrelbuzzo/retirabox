@@ -1,0 +1,37 @@
+# Evolution API local (testes de WhatsApp do RetiraBox). Nao usar em producao.
+#   docker compose up -d
+# Manager (UI para parear por QR): http://localhost:8081
+# API: http://localhost:8085  (apikey: retirabox-demo)
+name: evolution
+services:
+  api:
+    container_name: evolution_api
+    image: evoapicloud/evolution-api:latest
+    restart: unless-stopped
+    ports:
+      - "8085:8080"
+    environment:
+      AUTHENTICATION_API_KEY: retirabox-demo
+      CACHE_REDIS_ENABLED: "false"
+      DATABASE_ENABLED: "true"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://retirabox:retirabox@host.docker.internal:5432/retirabox_evo
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      DATABASE_SAVE_DATA_MESSAGE: "false"
+      DATABASE_SAVE_DATA_CONTACTS: "false"
+      DATABASE_SAVE_DATA_CHATS: "false"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - evolution_instances:/evolution/instances
+  manager:
+    container_name: evolution_manager
+    image: evoapicloud/evolution-manager:latest
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      API_URL: http://localhost:8085
+      API_KEY: retirabox-demo
+volumes:
+  evolution_instances:

@@ -3,14 +3,15 @@
 #   docker compose up --build
 #
 # server: Fastify + Prisma na porta 4000 (mapeada para o host).
-# banco:  Postgres no container `irmana-db` (postgres:18-alpine, porta do host 5434),
-#         database `retirabox` (user/senha retirabox). O entrypoint roda `prisma db push`
-#         antes de subir. Nao sobe banco proprio.
+# banco:  PostgreSQL 19 NATIVO da maquina (porta 5432), database `retirabox`
+#         (user/senha retirabox). Nao ha container de banco: o `irmana-db` que este
+#         projeto reaproveitava foi descontinuado junto com o do Irmana. O server sobe
+#         e conecta via host.docker.internal:5432.
 #
 # Variaveis opcionais no ambiente (ou num .env na raiz; ver server/.env.example):
 #   JWT_SECRET, NOTIFICACAO_PROVIDER, EVOLUTION_API_URL, EVOLUTION_INSTANCE, EVOLUTION_API_TOKEN
 #   SERVER_PORT (porta no host; container sempre escuta 4000)
-#   DATABASE_URL (default: host.docker.internal:5434; ajuste se o banco rodar em outro lugar)
+#   DATABASE_URL (default: host.docker.internal:5432; ajuste se o banco rodar em outro lugar)
 
 name: retirabox
 
@@ -25,7 +26,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: "4000"
-      DATABASE_URL: "${DATABASE_URL:-postgresql://retirabox:retirabox@host.docker.internal:5434/retirabox}"
+      DATABASE_URL: "${DATABASE_URL:-postgresql://retirabox:retirabox@host.docker.internal:5432/retirabox}"
       JWT_SECRET: "${JWT_SECRET:-dev-secret-retirabox}"
       CORS_ORIGIN: "${CORS_ORIGIN:-http://localhost:3000,https://retirabox.vercel.app}"
       NOTIFICACAO_PROVIDER: "${NOTIFICACAO_PROVIDER:-log}"
