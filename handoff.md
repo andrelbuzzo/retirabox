@@ -1,69 +1,64 @@
 # Handoff — RetiraBox
 
-## Contexto
+Atualizado em 03/12/2026. Continuar a partir daqui em nova sessão.
 
-O usuário está planejando com dois amigos um concorrente de lockers inteligentes para condomínios. O produto escolhido se chama **RetiraBox**. O usuário pediu um planejamento de produto e agora solicitou organizar o contexto em `handoff.md` e `README.md`.
+## Estado do produto (tudo no repo D:/Projetos/retirabox, branch master)
 
-Este projeto ainda está em planejamento; não há neste momento decisão técnica fechada nem produto implementado.
+| Módulo | O que é | Estado |
+|---|---|---|
+| `app/` | Landing + demo navegável (Next.js 16). Landing pública, demo com regras v2, contato via Web3Forms | NO AR: https://retirabox.vercel.app (Vercel, projeto `retirabox`, root `app`) |
+| `mock/` | Mock HTTP do locker ESP32: backend das rotas do contrato + simulador do device. Node puro, porta 4010 | ✅ 10/10 testes; `npm start` + `npm run demo` |
+| `server/` | Backend real: Fastify + Prisma + SQLite. Rotas do contrato idênticas ao mock, JWT por perfil + API key por locker, códigos reais, código offline determinístico, notificação plugável (Evolution API/log) | ✅ 20/20 testes; `npm test`; Dockerfile + docker-compose prontos |
+| `openspec/` | Especificações: `mvp-demo` (demo), `regras-negocio-demo` (regras v2 + Web3Forms), `contrato-api-locker` (contrato da API, F1 a F3 concluídas) | Fonte de verdade das decisões |
 
-## Acordos e decisões atuais
+## Como rodar
 
-- Começar por **condomínios residenciais**.
-- Cobrar acesso ao sistema em qualquer modalidade comercial.
-- Avaliar **locação** do locker com sistema e **venda do hardware** com mensalidade do sistema.
-- Na venda, considerar incluir 6 ou 12 meses de sistema; a duração ainda não foi decidida.
-- A equipe pretende fabricar os armários. O sócio comercial tem acesso a empresa que corta e dobra chapas metálicas; cotar também fornecedores alternativos.
-- ESP32 é a placa considerada para o hardware, ainda sem decisão final.
-- O usuário será responsável pelo sistema de apoio ao produto.
-- Região: começar em **Maringá e Londrina**; depois **Arapongas e Apucarana**; expandir posteriormente para cidades maiores do Paraná, SC, RS e SP.
-- Uma empresa poderá ser criada no futuro para RetiraBox e outros produtos.
+- Demo local: `cd app && npm install && npm run dev` (porta 3000)
+- Deploy demo: `npx vercel --prod --yes --project retirabox` da raiz (o projeto Vercel já está com root=app, framework=nextjs)
+- Mock: `cd mock && npm start` (servidor 4010) + `npm run demo` (outro terminal)
+- Backend: `cd server && npm install && npx prisma generate && npm test` (20 testes); container: `docker compose up --build` na raiz (NUNCA subiu ainda: validar na primeira vez)
 
-## Responsabilidades
+## Contrato e testes
 
-- Sócio A: comercial e vendas, prospecção, relacionamento com condomínios e implantação comercial dos pilotos.
-- Sócio B: hardware/placa, firmware e projeto dos armários.
-- Usuário: sistema e software de apoio ao produto.
+- Contrato da API publicado em https://retirabox.vercel.app/doc/api (fonte: `openspec/changes/contrato-api-locker/proposal.md`, sincronizada com `app/src/content/contrato-api-locker.md` para o build).
+- `mock/` é a especificação comportamental: o backend real deve produzir as mesmas respostas. Os testes E2E do server reutilizam os cenários do mock.
+- Mock = simulador do device + backend em um processo, com falhas injetáveis (rede/energia/porta travada) e sync offline.
 
-Validar em conjunto quem será responsável pela manutenção em campo, atendimento de suporte, desenho industrial e segurança do produto.
+## Decisões já tomadas (todas registradas nos .md das openspec changes)
 
-## Direção de produto sugerida
+- OpenSpec como fluxo (GSD descartado); tech lead via subagente delegado, que coordena subagentes por tarefa (backend/devops) e valida cada entrega antes de liberar a próxima.
+- Web3Forms para o contato (250 envios/mês free, envio client-side: POST server-side é bloqueado no free). Key: `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` na Vercel (já configurada e testada, e-mail confirmado).
+- Código de uso (retirada): 4 dígitos; offline também 4 dígitos, determinístico, gerado pelo ESP32 e validado no sync.
+- Notificação: Evolution API (WhatsApp self-hosted, gratuita) plugável com fallback `log`. Credenciais pendentes para produção.
+- Modelos/valores da landing são os das imagens do usuário (Torre Start/Standard/Combo), sem arredondamento.
+- Porta de uso único compartilhada entre apartamentos; depósito em dois botões (abrir porta / confirmar entrega); entregador atende vários condomínios e vê o endereço de destino.
+- Regra permanente: todo texto (UI, docs, commits) passa pelo humanizer: `bash C:/Users/andre/AppData/Local/hermes/skills/creative/humanizer/scripts/check-vices.sh <alvo>` + grep de em dash (—). Zero em dash em entregas.
 
-O posicionamento recomendado é **recebimento confiável de encomendas para condomínios**, combinando hardware, sistema, instalação e suporte. Diferenciais para testar com clientes:
+## Armadilhas do ambiente (reincidentes)
 
-1. operação local com falhas de internet, sincronização posterior e procedimento de contingência;
-2. tratamento simples de exceções (locker cheio, pacote grande/frágil, avaria, encomenda esquecida e retirada assistida);
-3. implantação e suporte regional rápidos;
-4. integração com administradoras e portarias remotas;
-5. painel com ocupação, tempo de retirada, falhas e entregas fora do locker;
-6. acesso acessível para moradores sem smartphone.
+- Vercel: NUNCA criar projeto com CLI a partir da raiz (preset "Other", deploy estático vazio). Se root/framework errarem: PATCH `https://api.vercel.com/v9/projects/<id>?teamId=<team>` com `{"rootDirectory":"app","framework":"nextjs"}`. Token do CLI em `C:/Users/andre/AppData/Roaming/com.vercel.cli/Data/auth.json`.
+- `ssoProtection` do time dá 404 anônimo com deployment READY: desligar via PATCH `{"ssoProtection": null}` no projeto.
+- Autor de commit SEMPRE `André Buzzo <1138225+andrelbuzzo@users.noreply.github.com>` (git -c); outro e-mail bloqueia o build da Vercel.
+- Subagente tech-lead: depois de terminar o trabalho, ele pode ficar preso em loop de polling do OpenCode daemon (esperas de 200-290s). Se o log mostrar blocos longos repetidos com a árvore remota já igual à local, pare o subagente (delegate_task stop) e assuma a validação final.
+- Servidor `next start`/mock rodando serve build antigo: matar o PID da porta (netstat -ano | grep <porta>, taskkill /F /PID com barra simples) antes de revalidar.
+- Trello API via curl subprocess (urllib toma 403 da CloudFront); token em `C:/Users/andre/AppData/Local/hermes/mcp-tokens/trello.json` (expira ~8h, tem refresh).
 
-WhatsApp, retirada 24/7, notificações, câmeras e histórico digital aparecem nas ofertas concorrentes consultadas. Não assumir que sejam diferenciais por si só. Ver `research/mercado-lockers-condominios.md` para as fontes e o contexto competitivo.
+## Board Trello (reflete os docs)
 
-## Nome
+https://trello.com/b/6b20s9gn/retirabox (id `6b0def59333542a52970fcc6`, workspace Rocketify)
+- Colunas: 🎯 Backlog `6b0def6ac2ebb471aa7d0b00` · 🏃 Em desenvolvimento `6b0def6a8a2371441a6a5d37` · 🧪 Testes `6b0def6ad3d3ff0fef4aae63` · ✅ Pronto `6b0def6b23ac007544e1361a`
+- Em Pronto: MVP demo, documentação, mock do ESP32, backend real. Em Backlog: migrar demo para persistência real, notificação em produção (Evolution API), validação comercial, cotação do protótipo, decisões pendentes dos sócios.
 
-O usuário escolheu **RetiraBox** após rejeitar as sugestões anteriores. Em 29/11/2026, consultas RDAP não encontraram registros para `retirabox.com.br`, `retirabox.com` e `retirabox.app`. A busca por radical de RetiraBox na base pública do INPI não retornou resultados; dados da base atualizados até 24/11/2026. Isso é uma triagem, não reserva dos domínios nem garantia de registro. Confirmar disponibilidade no registrador e buscar semelhanças nas classes pertinentes antes de investir em marca e divulgação.
+## Próximos passos (ordem sugerida)
 
-## Próximos passos para quem retomar
+1. **Validar o container de ponta a ponta**: `docker compose up --build` na raiz nunca subiu. Confirmar que o backend sobe, aplica o schema no volume e responde nas rotas.
+2. **Migrar a demo para o backend real** (card em Backlog): trocar o `sessionStorage` do `app/src/lib/estado.tsx` por chamadas às rotas do server. Manter botão "Reiniciar demo" em modo demo. É a ponte entre o material de venda e o sistema real.
+3. **Evolution API em produção** quando for ativar WhatsApp: instância self-hosted + credenciais (`EVOLUTION_API_URL`, `EVOLUTION_INSTANCE`, `EVOLUTION_API_TOKEN` em server/.env.example).
+4. **Deploy do backend**: decidir onde (hoje só local/Docker; o EC2/AWS do usuário é candidato; Vercel Hobby não serve para o backend com SQLite em volume).
+5. **Validação comercial** (sócio comercial): entrevistas em Maringá/Londrina com a landing como material; usar os cards de validação do Trello.
 
-1. Entrevistar síndicos, administradoras, porteiros e moradores de condomínios em Maringá e Londrina; há acesso a potenciais clientes para entrevistas/piloto.
-2. Medir volume, picos, dimensões de pacotes, tempo até retirada, restrições de espaço, energia e internet.
-3. Escolher um condomínio piloto e critérios de sucesso antes de fabricar vários armários.
-4. Cotar protótipo/lote pequeno com a empresa de chapas e dobras e com pelo menos uma alternativa, considerando custo total de fabricação, instalação e assistência.
-5. Comparar locação e venda com custos reais: investimento por locker, instalação, manutenção, conectividade, suporte e churn.
-6. Fechar requisitos de fluxo, modelo de acesso, contingência/offline, notificações, painel e logs antes de escolher a arquitetura final do sistema.
-7. Definir política comercial para licença do sistema, período inicial incluído, suporte, manutenção e garantia separadamente.
+## Perguntas abertas (decisões dos sócios, ver card "Decisões pendentes" no Trello)
 
-## Perguntas ainda abertas
-
-- Quantas portas e quais tamanhos terá o módulo piloto?
-- Qual capital está disponível para protótipo e primeiro lote?
-- Quem fará instalação, manutenção e atendimento local?
-- O locker terá tela no equipamento, teclado, QR code ou combinação desses meios?
-- As notificações devem depender de WhatsApp ou ter alternativas por SMS/e-mail?
-- A marca RetiraBox será apenas o nome do produto ou também da empresa futura?
-- Os domínios foram registrados pelo usuário? (As consultas anteriores só verificaram disponibilidade.)
-
-## Fontes internas
-
-- [README do projeto](README.md)
-- [Pesquisa de mercado de lockers](research/mercado-lockers-condominios.md)
+- Locação vs venda; período de sistema incluído na compra (6 ou 12 meses).
+- Instância da Evolution API: quem mantém e onde roda.
+- Marca RetiraBox: só produto ou também empresa futura; domínios (disponíveis em 29/11/2026) e registro no INPI.
