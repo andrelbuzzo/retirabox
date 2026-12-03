@@ -37,6 +37,24 @@ export async function seed(): Promise<void> {
     },
   });
 
+  // Moradores de teste com WhatsApp (notificacao Evolution API).
+  // A-101 aponta para o numero de teste real; demais unidades ficam sem telefone
+  // (notificacao cai no provider com destino=unidade e o log registra a falha).
+  await prisma.usuario.upsert({
+    where: { email: "ana@retirabox.local" },
+    update: { telefone: "5543991858190" },
+    create: {
+      id: "u-ana",
+      nome: "Ana Souza",
+      email: "ana@retirabox.local",
+      senhaHash: hashSenha("ana123"),
+      papel: "morador",
+      condominioId: "c-1",
+      unidade: "A-101",
+      telefone: "5543991858190",
+    },
+  });
+
   // seqEntrega comeca em 100, como no mock.
   await prisma.contador.upsert({
     where: { nome: "seqEntrega" },

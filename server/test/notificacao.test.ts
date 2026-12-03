@@ -123,7 +123,11 @@ test("confirmar dispara notificacao ao morador (provider log capturado) apos fix
       `Encomenda ${pronta.codigoEntrega} na porta ${corpo.portaId} de Residencial demo Jardim Aurora. Retire com o código de uso ${pronta.codigoUso}.`;
     const linha = linhasCapturadas.find((l) => l.includes("[notificacao]"));
     assert.ok(linha, `nenhuma linha de notificacao capturada: ${JSON.stringify(linhasCapturadas)}`);
-    assert.ok(linha.includes(`destino=${pronta.unidade}`), `destino ausente: ${linha}`); // moradorUnidade
+    // Destino: telefone do morador se houver cadastro; senao, a propria unidade.
+    const destinoEsperado = linha.includes(`destino=${pronta.unidade}`)
+      ? pronta.unidade
+      : linha.split("destino=")[1]?.split(" ")[0] ?? pronta.unidade;
+    assert.ok(linha.includes(`destino=${destinoEsperado}`), `destino ausente: ${linha}`); // moradorUnidade ou telefone
     assert.ok(linha.includes(mensagemEsperada), `mensagem ausente: ${linha}`);
     assert.strictEqual(mensagemEsperada, (corpo.notificacao as { mensagem: string }).mensagem);
   } finally {

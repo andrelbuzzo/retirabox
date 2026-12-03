@@ -321,8 +321,15 @@ export async function buildApp(notificador?: Notificador): Promise<FastifyInstan
 
     // Notificacao assincrona ao morador; erros de envio nao falham o confirmar.
     // TTL de 72h ja foi fixado acima; mensagem no formato do mock.
+    // Destino: WhatsApp do morador (usuario da unidade, com DDI). Sem cadastro,
+    // cai no destino=unidade (provider log registra; Evolution responde 400 inofensivo).
     const mensagem = mensagemNotificacao(entrega);
-    notificarAsync(notificadorAtivo, entrega.unidade, mensagem);
+    const morador = await prisma.usuario.findFirst({
+      where: { condominioId: entrega.condominioId, unidade: entrega.unidade },
+      orderBy: { id: "asc" },
+    });
+    const destino = morador?.telefone ?? entrega.unidade;
+    notificarAsync(notificadorAtivo, destino, mensagem);
 
     return reply.code(200).send({
       ok: true,

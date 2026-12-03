@@ -110,6 +110,8 @@ model Usuario {
   papel        Papel   @default(morador)
   condominioId String?
   unidade      String?
+  // WhatsApp do morador (somente digitos com DDI, ex: 5543991858190). Usado pela notificacao.
+  telefone     String?
   condominio   Condominio? @relation(fields: [condominioId], references: [id])
 
   @@map("usuarios")
