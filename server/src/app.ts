@@ -9,6 +9,7 @@ import { seed } from "./seed";
 import { siglaCondominio, ordemTamanho, TAMANHOS } from "./sigla";
 import { TTL_RETIRADA_MS, retirarPorCodigo } from "./entregas";
 import { registrarComando } from "./comandos";
+import { criarNotificador, mensagemNotificacao, notificarAsync, type Notificador } from "./notificacao";
 import { autenticarUsuario, exigirRoles, signJwt, verificarSenha } from "./auth";
 import { diaUtc, validarCodigoRetiradaOffline } from "./offline-codigo";
 import type { Locker, Porta, Prisma } from "@prisma/client";
@@ -86,8 +87,10 @@ function portaLivre(locker: LockerComPortas, tamanhoMin?: string): Porta | undef
   return locker.portas.find((p) => p.estado === "livre" && ordemTamanho(p.tamanho) >= alvo);
 }
 
-export async function buildApp(): Promise<FastifyInstance> {
+export async function buildApp(notificador?: Notificador): Promise<FastifyInstance> {
   const app = Fastify({ logger: false });
+  // Notificacao ao morador apos confirmar (F3.3). Provedor plugavel; injetavel em testes.
+  const notificadorAtivo = notificador ?? criarNotificador();
 
   // JSON invalido -> 400; corpo vazio -> {} (como no mock).
   app.addContentTypeParser("application/json", { parseAs: "string" }, (_req, body, done) => {
@@ -311,6 +314,11 @@ export async function buildApp(): Promise<FastifyInstance> {
       }
     });
 
+    // Notificacao assincrona ao morador; erros de envio nao falham o confirmar.
+    // TTL de 72h ja foi fixado acima; mensagem no formato do mock.
+    const mensagem = mensagemNotificacao(entrega);
+    notificarAsync(notificadorAtivo, entrega.unidade, mensagem);
+
     return reply.code(200).send({
       ok: true,
       entregaId: entrega.id,
@@ -319,7 +327,7 @@ export async function buildApp(): Promise<FastifyInstance> {
       expiraEm: expiraEm.toISOString(),
       notificacao: {
         moradorUnidade: entrega.unidade,
-        mensagem: `Encomenda ${entrega.codigoEntrega} na porta ${entrega.portaId} de ${entrega.condominioNome}. Retire com o código de uso ${entrega.codigoUso}.`,
+        mensagem,
       },
     });
   });
