@@ -52,7 +52,7 @@ Atualizado em 03/12/2026. Continuar a partir daqui em nova sessão.
 
 https://trello.com/b/6b20s9gn/retirabox (id `6b0def59333542a52970fcc6`, workspace Rocketify)
 - Colunas: 🎯 Backlog `6b0def6ac2ebb471aa7d0b00` · 🏃 Em desenvolvimento `6b0def6a8a2371441a6a5d37` · 🧪 Testes `6b0def6ad3d3ff0fef4aae63` · ✅ Pronto `6b0def6b23ac007544e1361a`
-- Em Pronto: MVP demo, documentação, mock do ESP32, backend real. Em Backlog: migrar demo para persistência real, notificação em produção (Evolution API), validação comercial, cotação do protótipo, decisões pendentes dos sócios.
+- Em Pronto: MVP demo, documentação, mock do ESP32, backend real, demo no backend real, WhatsApp em produção (Evolution API na nuvem), deploy GCP. Em Backlog: validação comercial, cotação do protótipo, domínio/marca/HTTPS, decisões pendentes dos sócios.
 
 ## Próximos passos (ordem sugerida)
 
@@ -60,7 +60,32 @@ https://trello.com/b/6b20s9gn/retirabox (id `6b0def59333542a52970fcc6`, workspac
 2. ~~**Migrar a demo para o backend real**~~ ✅ Feito (03/12/2026): demo (`app/`) chama as rotas do server via `app/src/lib/api.ts` (coleta, abrir porta, confirmar, retirada). Sessao demo persiste em sessionStorage (locker exclusivo por sessao, login JWT admin seed). "Reiniciar demo" limpa a sessao. CORS adicionado ao server (@fastify/cors, origens localhost:3000 + vercel.app, configuravel via CORS_ORIGIN). Banco migrado de SQLite para Postgres (então no container `irmana-db`, hoje Postgres 19 nativo na 5432); `dbg-pg` nao e do sistema. 20/20 testes no Postgres; fluxo E2E validado no navegador. Commit 4f69029.
 3. ~~**Evolution API em produção (testes)**~~ ✅ Feito (03/12/2026): Evolution API self-hosted local (`evolution/docker-compose.yml`, API :8085, Manager :8081, apikey `retirabox-demo`, fix do nginx.conf bugado da imagem). Instancia Baileys `retirabox` pareada com o numero 554384330172; destino de teste 5543991858190. Backend resolve o WhatsApp do morador pela unidade (campo `telefone` em usuarios, seed ana@ A-101). Ciclo completo validado com mensagens recebidas no WhatsApp. Commits 16d1f14, b728d28, 769857f.
 4. ~~**Deploy do backend**~~ ✅ Feito (03/12/2026): GCP projeto `retirabox-prod` (billing RocketifyConsole), VM `retirabox-vm` e2-micro always-free em **us-central1-a** (elegivel ao free tier conforme doc oficial; latencia menor que us-west1/us-east1 nas medicoes), IP 34.10.122.31, Docker + Compose com API (porta 4000) + Evolution API (8085, Manager 8081). Postgres no **Neon free** (projeto `retirabox`, aws-us-east-1; banco `neondb` para o app, `evolution` para a Evolution API). Firewall: allow-ssh e allow-retirabox (4000/8081/8085). Sessao WhatsApp re-pareada na nuvem (state open, numero 554384330172); destino de teste 5543991858190 recebendo mensagens. Sem nenhum backup/snapshot configurado (decisao: so quando houver clientes). Repo clonado publico em /opt/retirabox na VM; env de producao em /opt/retirabox/.env (chmod 600, fora do git). Cost: R$ 0. Commits de infra: bcf4590 (handoff), repo publico (gh api PATCH).
-5. **Validação comercial** (sócio comercial): entrevistas em Maringá/Londrina com a landing como material; usar os cards de validação do Trello.
+5. **Validação comercial** (sócio comercial): entrevistas em Maringá/Londrina com a landing como material; usar os cards de validação do Trello. Pode ser feita já com o sistema real no ar (demo + WhatsApp funcionando na nuvem).
+
+## Rotas de pós-validação comercial (definidas em 03/12/2026, executar conforme o resultado)
+
+O caminho muda conforme a resposta dos sócios:
+
+**Se aprovarem (interesse real dos condomínios), em ordem:**
+
+1. **Fase 1, fechamento da primeira venda (protótipo real):**
+   - Cotação do protótipo físico (card no Trello): locker ESP32 + fechaduras solenoides + gabinete. Converte a demo em produto entregável.
+   - Domínio + INPI (depende da decisão de marca dos sócios). Destrava e-mail profissional e endereço de produção.
+   - HTTPS no backend: hoje a API responde em HTTP puro no IP 34.10.122.31. Antes de cliente real, colocar Caddy/nginx na VM com certificado (depende do domínio).
+2. **Fase 2, ajustes de produto que a validação apontar:**
+   - Cadastro self-service de condomínio/síndico (hoje o seed fixo serve à demo; clientes reais precisam de onboarding).
+   - Painel do síndico lendo dados reais do backend (a tela do síndico ainda consulta estado local da demo).
+   - Gestão de usuários/moradores com telefone (hoje o telefone de notificação só entra via seed).
+3. **Fase 3, hardening mínimo para cliente de verdade:**
+   - Autenticação com senhas reais (admin/ana usam senhas de seed de teste).
+   - Rate limiting e rotação do JWT_SECRET de produção.
+   - Só então, primeira política de backup (dump diário Neon + snapshot da VM), quando houver dado de cliente.
+
+**Se os sócios travarem:** as perguntas abertas abaixo são bloqueadores de venda, não de técnica. Nota sobre a Evolution API: ela já roda self-hosted na VM gratuita da GCP (custo zero, sessão pareada na nuvem); falta só decisão formal dos sócios sobre quem mantém.
+
+**Recomendação prática:** fazer a validação com o que existe hoje (landing + demo + sistema na nuvem com WhatsApp real). Se sair um condomínio interessado, o caminho crítico é: protótipo físico → domínio/HTTPS → onboarding do condomínio.
+
+**Ponto em aberto sugerido para a próxima sessão técnica:** apontar a demo (`app/`) para o backend da nuvem via `NEXT_PUBLIC_API_URL` na Vercel, para o vendedor demonstrar o sistema real pelo celular nas entrevistas.
 
 ## Perguntas abertas (decisões dos sócios, ver card "Decisões pendentes" no Trello)
 
@@ -81,9 +106,9 @@ container, ele alcança o banco do host por `host.docker.internal:5432`.
 
 **Atenção ao recriar**: `docker compose up -d` reaproveita a env antiga do
 container existente. Depois de mudar `DATABASE_URL`, use
-`docker compose up -d --force-recreate server` — sem isso o container continua
+`docker compose up -d --force-recreate server`, sem isso o container continua
 apontando para a porta velha e o sintoma é confuso (banco "sincronizado" contra
 o banco errado).
 
 Validado: `npm test` 20/20 contra o banco local, e a API responde (401 de apiKey,
-que é autorização funcionando — ou seja, leu o banco).
+que é autorização funcionando, ou seja, leu o banco).
