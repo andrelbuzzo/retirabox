@@ -31,6 +31,7 @@ Atualizado em 03/12/2026. Continuar a partir daqui em nova sessão.
 ## Decisões já tomadas (todas registradas nos .md das openspec changes)
 
 - OpenSpec como fluxo (GSD descartado); tech lead via subagente delegado, que coordena subagentes por tarefa (backend/devops) e valida cada entrega antes de liberar a próxima.
+- Material de validação comercial pronto: `research/kit-validacao-comercial.md` (hipóteses, roteiro de entrevista, demo script no celular, objeções, checklist de saída); referenciado no card "Validação comercial" do Trello.
 - Web3Forms para o contato (250 envios/mês free, envio client-side: POST server-side é bloqueado no free). Key: `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` na Vercel (já configurada e testada, e-mail confirmado).
 - Código de uso (retirada): 4 dígitos; offline também 4 dígitos, determinístico, gerado pelo ESP32 e validado no sync.
 - Notificação: Evolution API (WhatsApp self-hosted, gratuita) plugável com fallback `log`. Credenciais pendentes para produção.
@@ -85,7 +86,7 @@ O caminho muda conforme a resposta dos sócios:
 
 **Recomendação prática:** fazer a validação com o que existe hoje (landing + demo + sistema na nuvem com WhatsApp real). Se sair um condomínio interessado, o caminho crítico é: protótipo físico → domínio/HTTPS → onboarding do condomínio.
 
-**Ponto em aberto sugerido para a próxima sessão técnica:** apontar a demo (`app/`) para o backend da nuvem via `NEXT_PUBLIC_API_URL` na Vercel, para o vendedor demonstrar o sistema real pelo celular nas entrevistas.
+**Ponto em aberto sugerido para a próxima sessão técnica:** RESOLVIDO em 04/12/2026: a demo (`app/`) já aponta para o backend da nuvem. Como a API ainda responde em HTTP puro no IP (mixed content bloqueia o fetch do browser em HTTPS), foi criado um proxy na própria Vercel: rota `app/src/app/api-backend/[...caminho]/route.ts` (target configurável via `API_PROXY_TARGET`, default `http://34.10.122.31:4000`). Em produção `app/src/lib/api.ts` usa `/api-backend` (mesma origem); em dev segue direto na porta 4000. Fluxo completo validado no navegador (04/12/2026): coleta RDJ-108, código 4079, porta 4, confirmação, notificação, retirada e histórico do síndico, tudo contra o backend real. Quando o domínio entrar com Caddy/HTTPS na VM, trocar a demo para chamar a API direta e remover o proxy.
 
 ## Perguntas abertas (decisões dos sócios, ver card "Decisões pendentes" no Trello)
 

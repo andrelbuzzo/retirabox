@@ -2,7 +2,11 @@
 // A demo conversa com o locker fixo `lock-1` (seed do server) via x-api-key.
 // Sessoes de gestao (sindico) usam login JWT admin@retirabox.local (seed).
 
-const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+// Caminho da API: na produção usa o proxy próprio (mesma origem, sem mixed
+// content); local conversa com o server direto na porta 4000.
+const PROXY = "/api-backend";
+const DIRETO = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+const BASE = process.env.NODE_ENV === "production" ? PROXY : DIRETO;
 
 export type ApiErro = { erro: string; detalhe?: string };
 
