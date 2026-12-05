@@ -98,6 +98,14 @@ O caminho muda conforme a resposta dos sócios:
 - Backend na VM atualizado (commit 5228eaf). Atenção: `docker compose up --build` na e2-micro satura a VM durante o build (SSH/porta 4000 ficam inacessíveis alguns minutos; ssh com `nohup` desacoplado para o build não morrer). Se travar de vez, `gcloud compute instances reset` + reexecutar o build.
 - Fluxo validado em produção: login dos 4 papéis, dashboard do admin com 7 usuários e entregas reais, coleta na demo refletindo nos painéis.
 
+### Redesign dos painéis (05/12/2026, skill impeccable, modo Operate)
+
+- Shell `PainelShell` (`app/src/components/painel-shell.tsx`): sidebar Color Admin (logo, perfil com inicial, navegação por papel, Sair no rodapé) + header com título/descrição e ações da página. Sem Bootstrap/jQuery: Tailwind replicando o visual.
+- Ações reais em cada painel (nada de redirecionar para a demo): admin tem Atualizar; síndico tem Atualizar; morador retira com o código de 4 dígitos dentro do painel; entregador coleta, abre porta e confirma entrega dentro do painel (fluxo de 2 botões igual à demo).
+- Mojibake corrigido: `decodificarJwt` agora decodifica UTF-8 de verdade (atob produzia latin1, "Sócio" virava "SÃ³cio"). Seed com acentos ("Carlos Síndico"); upsert atualiza nome.
+- Auditoria impeccable: detector com 0 anti-padrões nas 5 páginas; contraste verificado AA (pior par 5.27:1); screenshots desktop auditados (sidebar, cards, tabelas, KPIs coerentes com as tabelas).
+- ATENÇÃO infra: o IP externo da VM é EFÊMERO e mudou para 34.68.7.151 (os resets da VM trocam o IP; 34.10.122.31 está velho). Env `API_PROXY_TARGET` atualizada na Vercel para `http://34.68.7.151:4000`. O build Docker na e2-micro trava a VM (sem SSH/porta por 10+ min); receita que funcionou: `gcloud compute instances stop` + `set-machine-type e2-small` + `start`, build, e voltar para e2-micro (custo do upgrade, centavos). Com domínio (retirabox.com.br) o IP deixa de ser problema.
+
 ## Perguntas abertas (decisões dos sócios, ver card "Decisões pendentes" no Trello)
 
 - Locação vs venda; período de sistema incluído na compra (6 ou 12 meses).
