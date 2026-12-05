@@ -188,3 +188,162 @@ export function lockerDemoAtual(): string | null {
   carregarSessao();
   return lockerIdCache;
 }
+
+// ---- Sessao autenticada (painel por perfil) ----
+
+export type Papel = "admin" | "sindico" | "morador" | "entregador";
+
+export interface SessaoUsuario {
+  token: string;
+  nome: string;
+  email: string;
+  papel: Papel;
+  condominioId: string | null;
+  unidade: string | null;
+}
+
+const SESSAO_USUARIO_KEY = "retirabox-usuario";
+let usuarioCache: SessaoUsuario | null = null;
+
+function decodificarJwt(token: string): Record<string, unknown> | null {
+  try {
+    const parte = token.split(".")[1];
+    return JSON.parse(atob(parte.replace(/-/g, "+").replace(/_/g, "/"))) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+// Login com email/senha. Guarda a sessao em localStorage (sobrevive a abas).
+export async function loginUsuario(
+  email: string,
+  senha: string,
+): Promise<{ ok: boolean; erro?: string; sessao?: SessaoUsuario }> {
+  const r = await chamar<{ token: string; papel: Papel }>("POST", "/api/auth/login", {
+    corpo: { email, senha },
+  });
+  if (!r.ok || !("token" in r.dados)) {
+    const e = r.dados as ApiErro;
+    return { ok: false, erro: e.detalhe ? `${e.erro}: ${e.detalhe}` : e.erro ?? "Falha no login" };
+  }
+  const payload = decodificarJwt(r.dados.token);
+  const sessao: SessaoUsuario = {
+    token: r.dados.token,
+    nome: String(payload?.nome ?? ""),
+    email,
+    papel: (payload?.papel as Papel) ?? r.dados.papel,
+    condominioId: (payload?.condominioId as string | null) ?? null,
+    unidade: (payload?.unidade as string | null) ?? null,
+  };
+  usuarioCache = sessao;
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.setItem(SESSAO_USUARIO_KEY, JSON.stringify(sessao));
+    } catch {
+      // sem storage: sessao so na memoria
+    }
+  }
+  return { ok: true, sessao };
+}
+
+export function usuarioAtual(): SessaoUsuario | null {
+  if (usuarioCache) return usuarioCache;
+  if (typeof window === "undefined") return null;
+  try {
+    const bruto = localStorage.getItem(SESSAO_USUARIO_KEY);
+    if (!bruto) return null;
+    const s = JSON.parse(bruto) as SessaoUsuario;
+    // token expirado: sessao invalida
+    const payload = decodificarJwt(s.token);
+    if (!payload || typeof payload.exp !== "number" || payload.exp * 1000 < Date.now()) {
+      localStorage.removeItem(SESSAO_USUARIO_KEY);
+      return null;
+    }
+    usuarioCache = s;
+    return s;
+  } catch {
+    return null;
+  }
+}
+
+export function logoutUsuario(): void {
+  usuarioCache = null;
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.removeItem(SESSAO_USUARIO_KEY);
+    } catch {
+      // ignore
+    }
+  }
+}
+
+// Rotas por papel (redirect pos-login).
+export function rotaPorPapel(papel: Papel): string {
+  switch (papel) {
+    case "admin":
+      return "/dashboard";
+    case "sindico":
+      return "/painel-sindico";
+    case "morador":
+      return "/minhas-entregas";
+    case "entregador":
+      return "/coletas";
+  }
+}
+
+// ---- Leituras dos paineis (JWT por perfil) ----
+
+export interface EntregaResumo {
+  entregaId: string;
+  codigoEntrega: string;
+  condominioId?: string;
+  condominioNome: string;
+  unidade: string;
+  entregadorNome?: string;
+  lockerId: string | null;
+  portaId: number | null;
+  depositadaEm: string | null;
+  expiraEm?: string | null;
+  retiradaEm: string | null;
+}
+
+async function chamarAutenticado<T>(
+  metodo: string,
+  caminho: string,
+  token: string,
+): Promise<{ ok: boolean; status: number; dados: T | ApiErro }> {
+  const headers: Record<string, string> = { "content-type": "application/json", authorization: `Bearer ${token}` };
+  try {
+    const resp = await fetch(`${BASE}${caminho}`, { method: metodo, headers, cache: "no-store" });
+    const dados = (await resp.json()) as T | ApiErro;
+    return { ok: resp.ok, status: resp.status, dados };
+  } catch {
+    return { ok: false, status: 0, dados: { erro: "Backend inacessível", detalhe: `Não respondendo em ${BASE}` } };
+  }
+}
+
+export function listarEntregas(token: string) {
+  return chamarAutenticado<{ entregas: EntregaResumo[] }>("GET", "/api/entregas", token);
+}
+
+export function minhasColetas(token: string) {
+  return chamarAutenticado<{ entregas: EntregaResumo[] }>("GET", "/api/entregas/minhas", token);
+}
+
+export function entregasDaUnidade(token: string) {
+  return chamarAutenticado<{ entregas: EntregaResumo[] }>("GET", "/api/entregas/unidade", token);
+}
+
+export function listarUsuarios(token: string) {
+  return chamarAutenticado<{
+    usuarios: Array<{
+      id: string;
+      nome: string;
+      email: string;
+      papel: Papel;
+      condominioId: string | null;
+      unidade: string | null;
+      telefone: string | null;
+    }>;
+  }>("GET", "/api/usuarios", token);
+}

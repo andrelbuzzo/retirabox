@@ -15,7 +15,7 @@ export function SiteHeader() {
           <a href="#contato" className="hover:text-ink">Contato</a>
         </nav>
         <Link
-          href="/entregador"
+          href="/login"
           className="rounded-md border border-line bg-bg-elev px-4 py-2 text-sm font-semibold hover:border-accent active:translate-y-px"
         >
           Entrar

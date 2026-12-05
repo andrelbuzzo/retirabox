@@ -158,7 +158,7 @@ export default function Landing() {
             </div>
             <div className="mt-12">
               <Link
-                href="/entregador"
+                href="/demo/entregador"
                 className="text-sm font-semibold text-accent underline-offset-4 hover:underline"
               >
                 Testar a demonstração do fluxo

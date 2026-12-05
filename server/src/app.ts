@@ -523,6 +523,102 @@ export async function buildApp(notificador?: Notificador): Promise<FastifyInstan
     });
   });
 
+  // ---- Painéis por perfil (JWT) ----
+
+  // GET /api/entregas (sindico/admin): entregas do condomínio do usuário.
+  app.get("/api/entregas", async (req, reply) => {
+    const usuario = exigirGestao(req, ["sindico", "admin"]);
+    const where =
+      usuario.papel === "sindico" && usuario.condominioId
+        ? { condominioId: usuario.condominioId }
+        : {};
+    const entregas = await prisma.entrega.findMany({
+      where,
+      orderBy: { id: "desc" },
+      take: 100,
+    });
+    return reply.code(200).send({
+      entregas: entregas.map((e) => ({
+        entregaId: e.id,
+        codigoEntrega: e.codigoEntrega,
+        condominioId: e.condominioId,
+        condominioNome: e.condominioNome,
+        unidade: e.unidade,
+        entregadorNome: e.entregadorNome,
+        lockerId: e.lockerId,
+        portaId: e.portaId,
+        depositadaEm: e.depositadaEm?.toISOString() ?? null,
+        expiraEm: e.expiraEm?.toISOString() ?? null,
+        retiradaEm: e.retiradaEm?.toISOString() ?? null,
+      })),
+    });
+  });
+
+  // GET /api/entregas/minhas (entregador): coletas do entregador autenticado.
+  app.get("/api/entregas/minhas", async (req, reply) => {
+    const usuario = exigirGestao(req, ["entregador", "admin"]);
+    const entregas = await prisma.entrega.findMany({
+      where: { entregadorNome: usuario.nome },
+      orderBy: { id: "desc" },
+      take: 100,
+    });
+    return reply.code(200).send({
+      entregas: entregas.map((e) => ({
+        entregaId: e.id,
+        codigoEntrega: e.codigoEntrega,
+        condominioNome: e.condominioNome,
+        unidade: e.unidade,
+        portaId: e.portaId,
+        depositadaEm: e.depositadaEm?.toISOString() ?? null,
+        retiradaEm: e.retiradaEm?.toISOString() ?? null,
+      })),
+    });
+  });
+
+  // GET /api/entregas/unidade (morador): entregas da unidade do usuário.
+  app.get("/api/entregas/unidade", async (req, reply) => {
+    const usuario = exigirGestao(req, ["morador", "admin"]);
+    if (!usuario.condominioId || !usuario.unidade) {
+      falha(422, "Usuário sem unidade", "morador precisa de condomínio e unidade cadastrados");
+    }
+    const entregas = await prisma.entrega.findMany({
+      where: { condominioId: usuario.condominioId, unidade: usuario.unidade },
+      orderBy: { id: "desc" },
+      take: 100,
+    });
+    return reply.code(200).send({
+      entregas: entregas.map((e) => ({
+        entregaId: e.id,
+        codigoEntrega: e.codigoEntrega,
+        condominioNome: e.condominioNome,
+        unidade: e.unidade,
+        lockerId: e.lockerId,
+        portaId: e.portaId,
+        depositadaEm: e.depositadaEm?.toISOString() ?? null,
+        expiraEm: e.expiraEm?.toISOString() ?? null,
+        retiradaEm: e.retiradaEm?.toISOString() ?? null,
+      })),
+    });
+  });
+
+  // GET /api/usuarios (admin): lista usuários para gestão.
+  app.get("/api/usuarios", async (req, reply) => {
+    exigirGestao(req, ["admin"]);
+    const usuarios = await prisma.usuario.findMany({
+      orderBy: { id: "asc" },
+      select: {
+        id: true,
+        nome: true,
+        email: true,
+        papel: true,
+        condominioId: true,
+        unidade: true,
+        telefone: true,
+      },
+    });
+    return reply.code(200).send({ usuarios });
+  });
+
   return app;
 }
 

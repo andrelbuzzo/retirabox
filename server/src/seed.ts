@@ -55,6 +55,46 @@ export async function seed(): Promise<void> {
     },
   });
 
+  // Síndico e entregador de teste (painéis por perfil).
+  await prisma.usuario.upsert({
+    where: { email: "sindico@retirabox.local" },
+    update: {},
+    create: {
+      id: "u-sindico",
+      nome: "Carlos Sindico",
+      email: "sindico@retirabox.local",
+      senhaHash: hashSenha("sindico123"),
+      papel: "sindico",
+      condominioId: "c-1",
+    },
+  });
+  await prisma.usuario.upsert({
+    where: { email: "entregador@retirabox.local" },
+    update: {},
+    create: {
+      id: "u-entregador",
+      nome: "João Entregas",
+      email: "entregador@retirabox.local",
+      senhaHash: hashSenha("entregador123"),
+      papel: "entregador",
+    },
+  });
+
+  // Sócios (perfil admin). Placeholders até a definição dos nomes reais;
+  // e-mails no domínio oficial retirabox.com.br.
+  const socios = [
+    { id: "u-socio-1", nome: "Sócio 1", email: "socio1@retirabox.com.br" },
+    { id: "u-socio-2", nome: "Sócio 2", email: "socio2@retirabox.com.br" },
+    { id: "u-socio-3", nome: "Sócio 3", email: "socio3@retirabox.com.br" },
+  ];
+  for (const s of socios) {
+    await prisma.usuario.upsert({
+      where: { email: s.email },
+      update: { nome: s.nome },
+      create: { ...s, senhaHash: hashSenha("trocar123"), papel: "admin" },
+    });
+  }
+
   // seqEntrega comeca em 100, como no mock.
   await prisma.contador.upsert({
     where: { nome: "seqEntrega" },

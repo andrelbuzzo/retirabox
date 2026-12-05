@@ -8,9 +8,9 @@ import { useApp } from "@/lib/estado";
 import { condominioAtivo } from "@/lib/dados";
 
 const abas: { rota: string; perfil: Perfil; rotulo: string }[] = [
-  { rota: "/entregador", perfil: "entregador", rotulo: "Entregador" },
-  { rota: "/morador", perfil: "morador", rotulo: "Morador" },
-  { rota: "/sindico", perfil: "sindico", rotulo: "Síndico" },
+  { rota: "/demo/entregador", perfil: "entregador", rotulo: "Entregador" },
+  { rota: "/demo/morador", perfil: "morador", rotulo: "Morador" },
+  { rota: "/demo/sindico", perfil: "sindico", rotulo: "Síndico" },
 ];
 
 export function BarraNavegacao() {
