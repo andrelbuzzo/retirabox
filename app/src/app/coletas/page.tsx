@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { PainelShell } from "@/components/painel-shell";
+import { PainelShell, useTemaPainel } from "@/components/painel-shell";
 import { abrirPortaApi, confirmarEntregaApi, criarColeta, garantirSessaoDemo, minhasColetas, usuarioAtual, type EntregaResumo } from "@/lib/api";
 
 function estadoEntrega(e: EntregaResumo): { rotulo: string; classe: string } {
@@ -19,6 +19,7 @@ export default function PaginaColetas() {
   const [entregas, setEntregas] = useState<EntregaResumo[] | null>(null);
   const [erro, setErro] = useState("");
   const [atualizando, setAtualizando] = useState(false);
+  const temaClaro = useTemaPainel() === "claro";
 
   // formulario de coleta
   const [unidade, setUnidade] = useState("");
@@ -103,15 +104,8 @@ export default function PaginaColetas() {
     <PainelShell
       titulo="Minhas coletas"
       descricao="Coleta, depósito no locker e histórico"
-      acoes={
-        <button
-          onClick={carregar}
-          disabled={atualizando}
-          className="rounded-lg border border-[#e9ecef] bg-white px-3 py-1.5 text-sm font-semibold text-[#2d353c] shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-colors hover:border-[#00acac] disabled:opacity-60"
-        >
-          {atualizando ? "Atualizando..." : "Atualizar"}
-        </button>
-      }
+      aoAtualizar={carregar}
+      atualizando={atualizando}
     >
       {erro && (
         <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-[#e53935]/40 bg-[#e53935]/10 px-4 py-3 text-sm text-[#e53935]">
@@ -121,8 +115,8 @@ export default function PaginaColetas() {
       )}
 
       {/* Coletar / depositar */}
-      <section id="novo" className="scroll-mt-20 rounded-xl border border-[#e9ecef] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
-        <h2 className="text-lg font-semibold tracking-tight text-[#2d353c]">Coletar e depositar</h2>
+      <section id="novo" className={`scroll-mt-20 rounded-xl border p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] ${temaClaro ? "border-[#e9ecef] bg-white" : "border-[#3a4046] bg-[#24292e]"}`}>
+        <h2 className={`text-lg font-semibold tracking-tight ${temaClaro ? "text-[#2d353c]" : "text-[#dee2e6]"}`}>Coletar e depositar</h2>
 
         {!coletaAtual ? (
           <form onSubmit={coletar} className="mt-4 flex flex-wrap items-end gap-3">
@@ -132,7 +126,7 @@ export default function PaginaColetas() {
                 id="cond"
                 value={condominioId}
                 onChange={(e) => setCondominioId(e.target.value)}
-                className="h-11 rounded-lg border border-[#e9ecef] bg-white px-3 text-sm text-[#2d353c] outline-none focus:border-[#00acac]"
+                className={`h-11 rounded-lg border px-3 text-sm outline-none focus:border-[#00acac] ${temaClaro ? "border-[#e9ecef] bg-white text-[#2d353c]" : "border-[#3a4046] bg-[#20252a] text-[#dee2e6]"}`}
               >
                 <option value="c-1">Residencial demo Jardim Aurora</option>
                 <option value="c-2">Condomínio demo Ville Real</option>
@@ -145,7 +139,7 @@ export default function PaginaColetas() {
                 value={unidade}
                 onChange={(e) => setUnidade(e.target.value)}
                 placeholder="Ex.: A-101"
-                className="h-11 w-36 rounded-lg border border-[#e9ecef] bg-white px-3 text-sm text-[#2d353c] outline-none placeholder:text-[#6c757d] focus:border-[#00acac]"
+                className={temaClaro ? "h-11 w-36 rounded-lg border px-3 text-sm outline-none placeholder:text-[#6c757d] focus:border-[#00acac]" : "h-11 w-36 rounded-lg border px-3 text-sm outline-none placeholder:text-[#6c757d] focus:border-[#00acac] bg-[#20252a] text-[#dee2e6]"}
               />
             </div>
             <button
@@ -173,7 +167,7 @@ export default function PaginaColetas() {
                 </button>
               ) : (
                 <>
-                  <span className="flex h-11 items-center rounded-lg border border-[#e9ecef] bg-white px-4 text-sm font-semibold text-[#2d353c]">
+                  <span className={temaClaro ? "flex h-11 items-center rounded-lg border px-4 text-sm font-semibold border-[#e9ecef] bg-white text-[#2d353c]" : "flex h-11 items-center rounded-lg border px-4 text-sm font-semibold border-[#3a4046] bg-[#20252a] text-[#dee2e6]"}>
                     Porta {porta} aberta: coloque o pacote e feche
                   </span>
                   <button
@@ -197,8 +191,8 @@ export default function PaginaColetas() {
       {/* Historico */}
       <section className="mt-8">
         <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 className="text-lg font-semibold tracking-tight text-[#2d353c]">Histórico de coletas</h2>
-          <span className="text-xs text-[#6c757d]">registros: {entregas?.length ?? 0}</span>
+          <h2 className={`text-lg font-semibold tracking-tight ${temaClaro ? "text-[#2d353c]" : "text-[#dee2e6]"}`}>Histórico de coletas</h2>
+          <span className={`text-xs ${temaClaro ? "text-[#6c757d]" : "text-[#aab2bd]"}`}>registros: {entregas?.length ?? 0}</span>
         </div>
         {pendentes.length > 0 && (
           <div className="mb-3 rounded-xl border border-[#f59d1e]/40 bg-[#f59d1e]/10 p-4 text-sm text-[#b06f10]">
@@ -207,9 +201,9 @@ export default function PaginaColetas() {
               : `${pendentes.length} coletas ainda sem depósito no locker.`}
           </div>
         )}
-        <div className="overflow-x-auto rounded-xl border border-[#e9ecef] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
+        <div className={`overflow-x-auto rounded-xl border ${temaClaro ? "border-[#e9ecef] bg-white" : "border-[#3a4046] bg-[#24292e]"} shadow-[0_1px_3px_rgba(0,0,0,0.08)]`}>
           <table className="w-full text-sm">
-            <thead className="border-b border-[#e9ecef] bg-[#f8f9fa] text-left text-[11px] uppercase tracking-wider text-[#6c757d]">
+            <thead className={`border-b text-left text-[11px] uppercase tracking-wider ${temaClaro ? "border-[#e9ecef] bg-[#f8f9fa] text-[#6c757d]" : "border-[#3a4046] bg-[#20252a] text-[#aab2bd]"}`}>
               <tr>
                 <th className="px-4 py-3 font-semibold">Código</th>
                 <th className="px-4 py-3 font-semibold">Condomínio</th>
@@ -222,11 +216,11 @@ export default function PaginaColetas() {
               {(entregas ?? []).map((e) => {
                 const est = estadoEntrega(e);
                 return (
-                  <tr key={e.entregaId} className="border-b border-[#e9ecef]/60 last:border-0 hover:bg-black/[0.03]">
-                    <td className="px-4 py-3 font-semibold tabular-nums text-[#2d353c]">{e.codigoEntrega}</td>
-                    <td className="px-4 py-3 text-[#6c757d]">{e.condominioNome}</td>
-                    <td className="px-4 py-3 text-[#2d353c]">{e.unidade}</td>
-                    <td className="px-4 py-3 tabular-nums text-[#2d353c]">{e.portaId ?? "—"}</td>
+                  <tr key={e.entregaId} className={`border-b last:border-0 ${temaClaro ? "border-[#e9ecef]/60 hover:bg-black/[0.03]" : "border-[#3a4046]/60 hover:bg-white/[0.03]"}`}>
+                    <td className={`px-4 py-3 font-semibold tabular-nums ${temaClaro ? "text-[#2d353c]" : "text-[#dee2e6]"}`}>{e.codigoEntrega}</td>
+                    <td className={`px-4 py-3 ${temaClaro ? "text-[#6c757d]" : "text-[#aab2bd]"}`}>{e.condominioNome}</td>
+                    <td className={`px-4 py-3 ${temaClaro ? "text-[#2d353c]" : "text-[#dee2e6]"}`}>{e.unidade}</td>
+                    <td className={`px-4 py-3 tabular-nums ${temaClaro ? "text-[#2d353c]" : "text-[#dee2e6]"}`}>{e.portaId ?? "—"}</td>
                     <td className="px-4 py-3">
                       <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${est.classe}`}>{est.rotulo}</span>
                     </td>

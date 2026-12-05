@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { PainelShell } from "@/components/painel-shell";
+import { PainelShell, useTemaPainel } from "@/components/painel-shell";
 import { listarEntregas, usuarioAtual, type EntregaResumo } from "@/lib/api";
 
 function estadoEntrega(e: EntregaResumo): { rotulo: string; classe: string } {
@@ -18,6 +18,7 @@ export default function PaginaPainelSindico() {
   const [entregas, setEntregas] = useState<EntregaResumo[] | null>(null);
   const [erro, setErro] = useState("");
   const [atualizando, setAtualizando] = useState(false);
+  const temaClaro = useTemaPainel() === "claro";
 
   const carregar = useCallback(async () => {
     const s = usuarioAtual();
@@ -45,15 +46,8 @@ export default function PaginaPainelSindico() {
     <PainelShell
       titulo="Painel do condomínio"
       descricao="Cada porta é de uso único, compartilhada entre apartamentos"
-      acoes={
-        <button
-          onClick={carregar}
-          disabled={atualizando}
-          className="rounded-lg border border-[#e9ecef] bg-white px-3 py-1.5 text-sm font-semibold text-[#2d353c] shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-colors hover:border-[#00acac] disabled:opacity-60"
-        >
-          {atualizando ? "Atualizando..." : "Atualizar"}
-        </button>
-      }
+      aoAtualizar={carregar}
+      atualizando={atualizando}
     >
       {erro && (
         <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-[#e53935]/40 bg-[#e53935]/10 px-4 py-3 text-sm text-[#e53935]">
@@ -71,21 +65,21 @@ export default function PaginaPainelSindico() {
           { titulo: "Portas ocupadas", valor: entregas ? `${aguardando}/${totalPortas}` : "..." },
           { titulo: "Ocupação", valor: entregas ? `${Math.round((aguardando / totalPortas) * 100)}%` : "..." },
         ].map((c) => (
-          <div key={c.titulo} className={`rounded-xl border p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] ${c.destaque ? "border-[#00acac]/40 bg-[#007d7d]/5" : "border-[#e9ecef] bg-white"}`}>
-            <p className="text-xs font-medium text-[#6c757d]">{c.titulo}</p>
-            <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-[#2d353c]">{c.valor}</p>
+          <div key={c.titulo} className={`rounded-xl border p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] ${c.destaque ? "border-[#00acac]/40 bg-[#007d7d]/5" : temaClaro ? "border-[#e9ecef] bg-white" : "border-[#3a4046] bg-[#24292e]"}`}>
+            <p className={`text-xs font-medium ${temaClaro ? "text-[#6c757d]" : "text-[#aab2bd]"}`}>{c.titulo}</p>
+            <p className={`mt-1 text-3xl font-bold tabular-nums tracking-tight ${temaClaro ? "text-[#2d353c]" : "text-[#dee2e6]"}`}>{c.valor}</p>
           </div>
         ))}
       </div>
 
       <section className="mt-8">
         <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 className="text-lg font-semibold tracking-tight text-[#2d353c]">Entregas registradas</h2>
-          <span className="text-xs text-[#6c757d]">registros: {entregas?.length ?? 0}</span>
+          <h2 className={`text-lg font-semibold tracking-tight ${temaClaro ? "text-[#2d353c]" : "text-[#dee2e6]"}`}>Entregas registradas</h2>
+          <span className={`text-xs ${temaClaro ? "text-[#6c757d]" : "text-[#aab2bd]"}`}>registros: {entregas?.length ?? 0}</span>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-[#e9ecef] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
+        <div className={`overflow-x-auto rounded-xl border ${temaClaro ? "border-[#e9ecef] bg-white" : "border-[#3a4046] bg-[#24292e]"} shadow-[0_1px_3px_rgba(0,0,0,0.08)]`}>
           <table className="w-full text-sm">
-            <thead className="border-b border-[#e9ecef] bg-[#f8f9fa] text-left text-[11px] uppercase tracking-wider text-[#6c757d]">
+            <thead className={`border-b text-left text-[11px] uppercase tracking-wider ${temaClaro ? "border-[#e9ecef] bg-[#f8f9fa] text-[#6c757d]" : "border-[#3a4046] bg-[#20252a] text-[#aab2bd]"}`}>
               <tr>
                 <th className="px-4 py-3 font-semibold">Código</th>
                 <th className="px-4 py-3 font-semibold">Unidade</th>
@@ -99,12 +93,12 @@ export default function PaginaPainelSindico() {
               {(entregas ?? []).map((e) => {
                 const est = estadoEntrega(e);
                 return (
-                  <tr key={e.entregaId} className="border-b border-[#e9ecef]/60 last:border-0 hover:bg-black/[0.03]">
-                    <td className="px-4 py-3 font-semibold tabular-nums text-[#2d353c]">{e.codigoEntrega}</td>
-                    <td className="px-4 py-3 text-[#2d353c]">{e.unidade}</td>
-                    <td className="px-4 py-3 text-[#6c757d]">{e.entregadorNome ?? "—"}</td>
-                    <td className="px-4 py-3 tabular-nums text-[#2d353c]">{e.portaId ?? "—"}</td>
-                    <td className="px-4 py-3 text-[#6c757d]">
+                  <tr key={e.entregaId} className={`border-b last:border-0 ${temaClaro ? "border-[#e9ecef]/60 hover:bg-black/[0.03]" : "border-[#3a4046]/60 hover:bg-white/[0.03]"}`}>
+                    <td className={`px-4 py-3 font-semibold tabular-nums ${temaClaro ? "text-[#2d353c]" : "text-[#dee2e6]"}`}>{e.codigoEntrega}</td>
+                    <td className={`px-4 py-3 ${temaClaro ? "text-[#2d353c]" : "text-[#dee2e6]"}`}>{e.unidade}</td>
+                    <td className={`px-4 py-3 ${temaClaro ? "text-[#6c757d]" : "text-[#aab2bd]"}`}>{e.entregadorNome ?? "—"}</td>
+                    <td className={`px-4 py-3 tabular-nums ${temaClaro ? "text-[#2d353c]" : "text-[#dee2e6]"}`}>{e.portaId ?? "—"}</td>
+                    <td className={`px-4 py-3 ${temaClaro ? "text-[#6c757d]" : "text-[#aab2bd]"}`}>
                       {e.depositadaEm
                         ? new Date(e.depositadaEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
                         : "—"}

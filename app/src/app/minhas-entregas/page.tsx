@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { PainelShell } from "@/components/painel-shell";
+import { PainelShell, useTemaPainel } from "@/components/painel-shell";
 import { entregasDaUnidade, retirarApi, usuarioAtual, type EntregaResumo } from "@/lib/api";
 
 function estadoEntrega(e: EntregaResumo): { rotulo: string; classe: string } {
@@ -18,6 +18,7 @@ export default function PaginaMinhasEntregas() {
   const [entregas, setEntregas] = useState<EntregaResumo[] | null>(null);
   const [erro, setErro] = useState("");
   const [atualizando, setAtualizando] = useState(false);
+  const temaClaro = useTemaPainel() === "claro";
   const [codigo, setCodigo] = useState("");
   const [msgRetirada, setMsgRetirada] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
   const [retirando, setRetirando] = useState(false);
@@ -75,15 +76,8 @@ export default function PaginaMinhasEntregas() {
     <PainelShell
       titulo="Minhas entregas"
       descricao="Encomendas da sua unidade"
-      acoes={
-        <button
-          onClick={carregar}
-          disabled={atualizando}
-          className="rounded-lg border border-[#e9ecef] bg-white px-3 py-1.5 text-sm font-semibold text-[#2d353c] shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-colors hover:border-[#00acac] disabled:opacity-60"
-        >
-          {atualizando ? "Atualizando..." : "Atualizar"}
-        </button>
-      }
+      aoAtualizar={carregar}
+      atualizando={atualizando}
     >
       {erro && (
         <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-[#e53935]/40 bg-[#e53935]/10 px-4 py-3 text-sm text-[#e53935]">
@@ -109,7 +103,7 @@ export default function PaginaMinhasEntregas() {
               onChange={(e) => setCodigo(e.target.value.replace(/\D/g, "").slice(0, 4))}
               inputMode="numeric"
               placeholder="Código de 4 dígitos"
-              className="h-11 w-40 rounded-lg border border-[#e9ecef] bg-white px-3 text-center font-mono text-lg tracking-widest text-[#2d353c] outline-none placeholder:text-sm placeholder:font-sans placeholder:tracking-normal placeholder:text-[#6c757d] focus:border-[#00acac]"
+              className={`h-11 w-40 rounded-lg border px-3 ${temaClaro ? "border-[#e9ecef] bg-white text-[#2d353c]" : "border-[#3a4046] bg-[#20252a] text-[#dee2e6]"} text-center font-mono text-lg tracking-widest outline-none placeholder:text-sm placeholder:font-sans placeholder:tracking-normal placeholder:text-[#6c757d] focus:border-[#00acac]`}
             />
             <button
               type="submit"
@@ -120,7 +114,7 @@ export default function PaginaMinhasEntregas() {
             </button>
           </form>
           {msgRetirada && (
-            <p className={`mt-3 text-sm ${msgRetirada.tipo === "ok" ? "text-[#1eaa59]" : "text-[#e53935]"}`}>
+            <p className={msgRetirada.tipo === "ok" ? "mt-3 text-sm text-[#1eaa59]" : "mt-3 text-sm text-[#e53935]"}>
               {msgRetirada.texto}
             </p>
           )}
@@ -131,7 +125,7 @@ export default function PaginaMinhasEntregas() {
         {(entregas ?? []).map((e) => {
           const est = estadoEntrega(e);
           return (
-            <div key={e.entregaId} className="rounded-xl border border-[#e9ecef] bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
+            <div key={e.entregaId} className={`rounded-xl border p-4 shadow-[0_1px_3px_rgba(0,0,0,0.08)] ${temaClaro ? "border-[#e9ecef] bg-white" : "border-[#3a4046] bg-[#24292e]"}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="font-semibold tabular-nums text-[#2d353c]">{e.codigoEntrega}</p>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${est.classe}`}>{est.rotulo}</span>
@@ -140,7 +134,7 @@ export default function PaginaMinhasEntregas() {
                 {e.condominioNome} · unidade {e.unidade}
                 {e.portaId ? ` · porta ${e.portaId}` : ""}
               </p>
-              <p className="mt-1 text-xs text-[#6c757d]">
+              <p className={`mt-1 text-xs ${temaClaro ? "text-[#6c757d]" : "text-[#aab2bd]"}`}>
                 {e.retiradaEm
                   ? `Retirada em ${new Date(e.retiradaEm).toLocaleString("pt-BR")}`
                   : e.depositadaEm
@@ -151,7 +145,7 @@ export default function PaginaMinhasEntregas() {
           );
         })}
         {entregas && entregas.length === 0 && (
-          <p className="rounded-xl border border-[#e9ecef] bg-white p-8 text-center text-sm text-[#6c757d] shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
+          <p className={`rounded-xl border p-8 text-center text-sm shadow-[0_1px_3px_rgba(0,0,0,0.08)] ${temaClaro ? "border-[#e9ecef] bg-white text-[#6c757d]" : "border-[#3a4046] bg-[#24292e] text-[#aab2bd]"}`}>
             Nenhuma entrega para a sua unidade ainda. Quando chegar algo, você recebe o código no WhatsApp.
           </p>
         )}
