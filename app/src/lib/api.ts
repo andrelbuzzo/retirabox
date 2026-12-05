@@ -208,7 +208,11 @@ let usuarioCache: SessaoUsuario | null = null;
 function decodificarJwt(token: string): Record<string, unknown> | null {
   try {
     const parte = token.split(".")[1];
-    return JSON.parse(atob(parte.replace(/-/g, "+").replace(/_/g, "/"))) as Record<string, unknown>;
+    const bin = atob(parte.replace(/-/g, "+").replace(/_/g, "/"));
+    // atob produz latin1; os bytes sao UTF-8 do backend. Decodifica de verdade.
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    const json = new TextDecoder("utf-8").decode(bytes);
+    return JSON.parse(json) as Record<string, unknown>;
   } catch {
     return null;
   }

@@ -1,12 +1,12 @@
 "use client";
 
-// Painel do entregador: coletas dele e atalho para o fluxo de deposito (demo).
+// Painel do entregador: coleta e deposito reais dentro do painel, mais o
+// historico de coletas dele.
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CabecalhoPainel } from "@/components/cabecalho-painel";
-import { minhasColetas, usuarioAtual, type EntregaResumo } from "@/lib/api";
+import { PainelShell } from "@/components/painel-shell";
+import { abrirPortaApi, confirmarEntregaApi, criarColeta, garantirSessaoDemo, minhasColetas, usuarioAtual, type EntregaResumo } from "@/lib/api";
 
 function estadoEntrega(e: EntregaResumo): { rotulo: string; classe: string } {
   if (e.retiradaEm) return { rotulo: "Retirada", classe: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" };
@@ -18,86 +18,237 @@ export default function PaginaColetas() {
   const router = useRouter();
   const [entregas, setEntregas] = useState<EntregaResumo[] | null>(null);
   const [erro, setErro] = useState("");
+  const [atualizando, setAtualizando] = useState(false);
 
-  useEffect(() => {
+  // formulario de coleta
+  const [unidade, setUnidade] = useState("");
+  const [condominioId, setCondominioId] = useState("c-1");
+  const [coletando, setColetando] = useState(false);
+  const [msgColeta, setMsgColeta] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
+  const [coletaAtual, setColetaAtual] = useState<{ entregaId: string; codigoUso: string; codigoEntrega: string } | null>(null);
+  const [porta, setPorta] = useState<number | null>(null);
+  const [depositando, setDepositando] = useState(false);
+
+  const carregar = useCallback(async () => {
     const s = usuarioAtual();
     if (!s || (s.papel !== "entregador" && s.papel !== "admin")) {
       router.replace("/login");
       return;
     }
-    minhasColetas(s.token).then((r) => {
-      if (r.ok && "entregas" in r.dados) setEntregas(r.dados.entregas);
-      else setErro("Falha ao carregar suas coletas");
-    });
+    setAtualizando(true);
+    setErro("");
+    const r = await minhasColetas(s.token);
+    if (r.ok && "entregas" in r.dados) setEntregas(r.dados.entregas);
+    else setErro("Falha ao carregar suas coletas. Verifique a conexão e tente de novo.");
+    setAtualizando(false);
   }, [router]);
+
+  useEffect(() => {
+    carregar();
+  }, [carregar]);
+
+  const usuario = usuarioAtual();
+
+  async function coletar(e: React.FormEvent) {
+    e.preventDefault();
+    setMsgColeta(null);
+    setColetando(true);
+    setColetaAtual(null);
+    setPorta(null);
+    const r = await criarColeta({ condominioId, unidade: unidade.trim().toUpperCase(), entregadorNome: usuario?.nome ?? "Entregador" });
+    setColetando(false);
+    if (r.ok && "entregaId" in r.dados) {
+      setColetaAtual({ entregaId: r.dados.entregaId, codigoUso: r.dados.codigoUso, codigoEntrega: r.dados.codigoEntrega });
+      setUnidade("");
+      carregar();
+    } else {
+      const d = r.dados as { erro: string; detalhe?: string };
+      setMsgColeta({ tipo: "erro", texto: d.detalhe ? `${d.erro}: ${d.detalhe}` : d.erro });
+    }
+  }
+
+  async function abrirPorta() {
+    if (!coletaAtual) return;
+    setDepositando(true);
+    await garantirSessaoDemo();
+    const lockerId = await garantirSessaoDemo();
+    const r = await abrirPortaApi(lockerId, coletaAtual.entregaId, "M");
+    setDepositando(false);
+    if (r.ok && "portaId" in r.dados) setPorta(r.dados.portaId);
+    else {
+      const d = r.dados as { erro: string; detalhe?: string };
+      setMsgColeta({ tipo: "erro", texto: d.detalhe ? `${d.erro}: ${d.detalhe}` : d.erro });
+    }
+  }
+
+  async function confirmar() {
+    if (!coletaAtual) return;
+    setDepositando(true);
+    const r = await confirmarEntregaApi(coletaAtual.entregaId);
+    setDepositando(false);
+    if (r.ok && "depositadaEm" in r.dados) {
+      setMsgColeta({ tipo: "ok", texto: `Entrega ${coletaAtual.codigoEntrega} depositada. O morador recebeu o código no WhatsApp.` });
+      setColetaAtual(null);
+      setPorta(null);
+      carregar();
+    } else {
+      const d = r.dados as { erro: string; detalhe?: string };
+      setMsgColeta({ tipo: "erro", texto: d.detalhe ? `${d.erro}: ${d.detalhe}` : d.erro });
+    }
+  }
 
   const pendentes = entregas?.filter((e) => !e.depositadaEm && !e.retiradaEm) ?? [];
 
   return (
-    <>
-      <CabecalhoPainel />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Minhas coletas</h1>
-            <p className="mt-1 text-sm text-ink-dim">Entregas que você coletou e o estado de cada uma.</p>
-          </div>
-          <Link
-            href="/demo/entregador"
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg hover:bg-accent-strong"
-          >
-            Coletar / depositar
-          </Link>
+    <PainelShell
+      titulo="Minhas coletas"
+      descricao="Coleta, depósito no locker e histórico"
+      acoes={
+        <button
+          onClick={carregar}
+          disabled={atualizando}
+          className="rounded-lg border border-line px-3 py-1.5 text-sm font-semibold transition-colors hover:border-accent disabled:opacity-60"
+        >
+          {atualizando ? "Atualizando..." : "Atualizar"}
+        </button>
+      }
+    >
+      {erro && (
+        <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          <span>{erro}</span>
+          <button onClick={carregar} className="font-semibold underline underline-offset-2">Tentar de novo</button>
         </div>
+      )}
 
-        {erro && (
-          <div className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">{erro}</div>
-        )}
+      {/* Coletar / depositar */}
+      <section id="novo" className="scroll-mt-20 rounded-xl border border-line bg-bg-panel p-5">
+        <h2 className="text-lg font-semibold tracking-tight">Coletar e depositar</h2>
 
-        {pendentes.length > 0 && (
-          <div className="mt-6 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
-            <p className="font-semibold text-amber-300">
-              {pendentes.length === 1
-                ? "1 coleta aguardando depósito no locker."
-                : `${pendentes.length} coletas aguardando depósito no locker.`}
+        {!coletaAtual ? (
+          <form onSubmit={coletar} className="mt-4 flex flex-wrap items-end gap-3">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-ink-dim" htmlFor="cond">Condomínio</label>
+              <select
+                id="cond"
+                value={condominioId}
+                onChange={(e) => setCondominioId(e.target.value)}
+                className="h-11 rounded-lg border border-line bg-bg px-3 text-sm outline-none focus:border-accent"
+              >
+                <option value="c-1">Residencial demo Jardim Aurora</option>
+                <option value="c-2">Condomínio demo Ville Real</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-ink-dim" htmlFor="unid">Unidade de destino</label>
+              <input
+                id="unid"
+                value={unidade}
+                onChange={(e) => setUnidade(e.target.value)}
+                placeholder="Ex.: A-101"
+                className="h-11 w-36 rounded-lg border border-line bg-bg px-3 text-sm outline-none placeholder:text-ink-dim focus:border-accent"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={coletando || !unidade.trim()}
+              className="h-11 rounded-lg bg-accent px-5 font-semibold text-bg transition-colors hover:bg-accent-strong disabled:opacity-50"
+            >
+              {coletando ? "Coletando..." : "Coletar entrega"}
+            </button>
+          </form>
+        ) : (
+          <div className="mt-4 rounded-xl border border-accent/40 bg-accent/5 p-4">
+            <p className="text-sm text-ink-mid">
+              Coleta <span className="font-bold tabular-nums">{coletaAtual.codigoEntrega}</span> registrada. Código de uso
+              do morador: <span className="font-mono text-lg font-bold text-accent">{coletaAtual.codigoUso}</span>
             </p>
-            <p className="mt-1 text-sm text-ink-mid">
-              {pendentes.map((e) => `${e.codigoEntrega} (${e.condominioNome})`).join(", ")}
-            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {!porta ? (
+                <button
+                  onClick={abrirPorta}
+                  disabled={depositando}
+                  className="h-11 rounded-lg bg-accent px-5 font-semibold text-bg transition-colors hover:bg-accent-strong disabled:opacity-50"
+                >
+                  {depositando ? "Abrindo..." : "1. Abrir porta"}
+                </button>
+              ) : (
+                <>
+                  <span className="flex h-11 items-center rounded-lg border border-line bg-bg px-4 text-sm font-semibold">
+                    Porta {porta} aberta: coloque o pacote e feche
+                  </span>
+                  <button
+                    onClick={confirmar}
+                    disabled={depositando}
+                    className="h-11 rounded-lg bg-emerald-600 px-5 font-semibold text-white transition-colors hover:bg-emerald-500 disabled:opacity-50"
+                  >
+                    {depositando ? "Confirmando..." : "2. Confirmar entrega"}
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         )}
 
-        <section className="mt-6 space-y-2">
-          {(entregas ?? []).map((e) => {
-            const est = estadoEntrega(e);
-            return (
-              <div key={e.entregaId} className="rounded-xl border border-line bg-bg-panel p-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="font-semibold">{e.codigoEntrega}</p>
-                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${est.classe}`}>{est.rotulo}</span>
-                </div>
-                <p className="mt-1 text-sm text-ink-mid">
-                  {e.condominioNome} · unidade {e.unidade}
-                  {e.portaId ? ` · porta ${e.portaId}` : ""}
-                </p>
-                <p className="mt-1 text-xs text-ink-dim">
-                  {e.retiradaEm
-                    ? `Retirada em ${new Date(e.retiradaEm).toLocaleString("pt-BR")}`
-                    : e.depositadaEm
-                      ? `Depositada em ${new Date(e.depositadaEm).toLocaleString("pt-BR")}`
-                      : "Aguardando depósito no locker"}
-                </p>
-              </div>
-            );
-          })}
-          {entregas && entregas.length === 0 && (
-            <p className="rounded-xl border border-line bg-bg-panel p-6 text-center text-sm text-ink-dim">
-              Você ainda não coletou nenhuma entrega.
-            </p>
-          )}
-          {!entregas && <p className="p-6 text-center text-sm text-ink-dim">Carregando...</p>}
-        </section>
-      </main>
-    </>
+        {msgColeta && (
+          <p className={`mt-3 text-sm ${msgColeta.tipo === "ok" ? "text-emerald-300" : "text-red-300"}`}>{msgColeta.texto}</p>
+        )}
+      </section>
+
+      {/* Historico */}
+      <section className="mt-8">
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <h2 className="text-lg font-semibold tracking-tight">Histórico de coletas</h2>
+          <span className="text-xs text-ink-dim">{entregas?.length ?? 0} registros</span>
+        </div>
+        {pendentes.length > 0 && (
+          <div className="mb-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-300">
+            {pendentes.length === 1
+              ? "1 coleta ainda sem depósito no locker."
+              : `${pendentes.length} coletas ainda sem depósito no locker.`}
+          </div>
+        )}
+        <div className="overflow-x-auto rounded-xl border border-line bg-bg-panel">
+          <table className="w-full text-sm">
+            <thead className="border-b border-line text-left text-[11px] uppercase tracking-wider text-ink-dim">
+              <tr>
+                <th className="px-4 py-3 font-semibold">Código</th>
+                <th className="px-4 py-3 font-semibold">Condomínio</th>
+                <th className="px-4 py-3 font-semibold">Unidade</th>
+                <th className="px-4 py-3 font-semibold">Porta</th>
+                <th className="px-4 py-3 font-semibold">Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(entregas ?? []).map((e) => {
+                const est = estadoEntrega(e);
+                return (
+                  <tr key={e.entregaId} className="border-b border-line/60 last:border-0 hover:bg-white/[0.02]">
+                    <td className="px-4 py-3 font-semibold tabular-nums">{e.codigoEntrega}</td>
+                    <td className="px-4 py-3 text-ink-mid">{e.condominioNome}</td>
+                    <td className="px-4 py-3">{e.unidade}</td>
+                    <td className="px-4 py-3 tabular-nums">{e.portaId ?? "—"}</td>
+                    <td className="px-4 py-3">
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${est.classe}`}>{est.rotulo}</span>
+                    </td>
+                  </tr>
+                );
+              })}
+              {entregas && entregas.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center text-sm text-ink-dim">
+                    Você ainda não coletou nenhuma entrega. Comece pelo formulário acima.
+                  </td>
+                </tr>
+              )}
+              {!entregas && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center text-sm text-ink-dim">Carregando...</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </PainelShell>
   );
 }

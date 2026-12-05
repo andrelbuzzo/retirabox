@@ -58,10 +58,10 @@ export async function seed(): Promise<void> {
   // Síndico e entregador de teste (painéis por perfil).
   await prisma.usuario.upsert({
     where: { email: "sindico@retirabox.local" },
-    update: {},
+    update: { nome: "Carlos Síndico" },
     create: {
       id: "u-sindico",
-      nome: "Carlos Sindico",
+      nome: "Carlos Síndico",
       email: "sindico@retirabox.local",
       senhaHash: hashSenha("sindico123"),
       papel: "sindico",
@@ -70,7 +70,7 @@ export async function seed(): Promise<void> {
   });
   await prisma.usuario.upsert({
     where: { email: "entregador@retirabox.local" },
-    update: {},
+    update: { nome: "João Entregas" },
     create: {
       id: "u-entregador",
       nome: "João Entregas",
