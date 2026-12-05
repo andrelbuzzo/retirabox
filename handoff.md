@@ -1,6 +1,6 @@
 # Handoff: RetiraBox
 
-Atualizado em 03/12/2026. Continuar a partir daqui em nova sessão.
+Atualizado em 05/12/2026. Continuar a partir daqui em nova sessão.
 
 ## Regra permanente de orquestração (03/12/2026)
 
@@ -105,6 +105,20 @@ O caminho muda conforme a resposta dos sócios:
 - Mojibake corrigido: `decodificarJwt` agora decodifica UTF-8 de verdade (atob produzia latin1, "Sócio" virava "SÃ³cio"). Seed com acentos ("Carlos Síndico"); upsert atualiza nome.
 - Auditoria impeccable: detector com 0 anti-padrões nas 5 páginas; contraste verificado AA (pior par 5.27:1); screenshots desktop auditados (sidebar, cards, tabelas, KPIs coerentes com as tabelas).
 - ATENÇÃO infra: o IP externo da VM é EFÊMERO e mudou para 34.68.7.151 (os resets da VM trocam o IP; 34.10.122.31 está velho). Env `API_PROXY_TARGET` atualizada na Vercel para `http://34.68.7.151:4000`. O build Docker na e2-micro trava a VM (sem SSH/porta por 10+ min); receita que funcionou: `gcloud compute instances stop` + `set-machine-type e2-small` + `start`, build, e voltar para e2-micro (custo do upgrade, centavos). Com domínio (retirabox.com.br) o IP deixa de ser problema.
+
+### Login com vídeo de fundo + tema claro/escuro (05/12/2026)
+
+- Login refeito no estilo Color Admin "auth classic" light, com o vídeo do hero como cover de fundo: `videos/video-01-web.mp4` (comprimido de 22 MB para 1,1 MB com ffmpeg, h264 1280px, faststart) + overlay `rgba(0,0,0,.45)` + card branco. O `<video>` é `autoPlay muted loop playsInline`.
+- Toggle de tema claro/escuro no header dos painéis (ícone lua/sol, ao lado do botão de atualizar). Persiste em `localStorage` (`retirabox-tema`). Tema escuro = paleta dark do próprio Color Admin v6 (`#20252a`/`#24292e`). Propagação por hook `useTemaPainel` (localStorage + evento `retirabox-tema`; o contexto React não repassava o valor para os children, então o hook lê direto e escuta o evento).
+- Botão "Atualizar" virou botão de ícone (setas com rotação enquanto carrega), movido para o shell (props `aoAtualizar`/`atualizando`), disponível nos 4 painéis.
+- Aprendizado TSX: ao trocar `className="..."` por template literal, cuidar dos backticks não fechados (tsc reporta "'}' expected" em linha distante do erro real). `tsc --noEmit` antes do build pega isso rápido.
+- Delegação usada nesta rodada: subagente frontend (redesign), subagente QA perfil qa (build, 20/20 testes, smoke dos 4 perfis com coleta e retirada reais, detector impeccable por rota com sanity check em /termos). Perfil `tech-lead` do Hermes ficou corrompido (rename incompleto): o dispatch de subagentes falhava com "Profile 'tech-lead' does not exist"; resolvido renomeando de volta e copiando `.env` + `config.yaml` do perfil `geral`.
+
+### Próximos passos do produto (decisão do André em 05/12/2026, pulados por enquanto)
+
+- Revisão dos botões e ações permitidas por perfil (o que cada papel pode fazer em cada tela).
+- Melhorias de usuário: painel de edição de usuário, alteração de senha etc.
+- Pendente também: nomes/senhas reais dos 3 sócios (seed usa placeholders `socio1/2/3@retirabox.com.br` / `trocar123`).
 
 ## Perguntas abertas (decisões dos sócios, ver card "Decisões pendentes" no Trello)
 
