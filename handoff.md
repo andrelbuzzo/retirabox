@@ -88,6 +88,16 @@ O caminho muda conforme a resposta dos sócios:
 
 **Ponto em aberto sugerido para a próxima sessão técnica:** RESOLVIDO em 04/12/2026: a demo (`app/`) já aponta para o backend da nuvem. Como a API ainda responde em HTTP puro no IP (mixed content bloqueia o fetch do browser em HTTPS), foi criado um proxy na própria Vercel: rota `app/src/app/api-backend/[...caminho]/route.ts` (target configurável via `API_PROXY_TARGET`, default `http://34.10.122.31:4000`). Em produção `app/src/lib/api.ts` usa `/api-backend` (mesma origem); em dev segue direto na porta 4000. Fluxo completo validado no navegador (04/12/2026): coleta RDJ-108, código 4079, porta 4, confirmação, notificação, retirada e histórico do síndico, tudo contra o backend real. Quando o domínio entrar com Caddy/HTTPS na VM, trocar a demo para chamar a API direta e remover o proxy.
 
+### Login com 4 perfis e painéis (05/12/2026)
+
+- Demo movida para `/demo/*` (`/demo/entregador`, `/demo/morador`, `/demo/sindico`); as rotas antigas redirecionam. O botão Entrar da landing vai para `/login`.
+- Login (e-mail/senha) redireciona por papel: admin → `/dashboard`, síndico → `/painel-sindico`, morador → `/minhas-entregas`, entregador → `/coletas`. Sessão em localStorage com checagem de expiração do JWT.
+- Seed: sócios placeholder `socio1/2/3@retirabox.com.br` (senha `trocar123`, papel admin, TROCAR nomes/senhas quando definidos), `sindico@retirabox.local`/`sindico123` (c-1), `entregador@retirabox.local`/`entregador123`, `ana@retirabox.local`/`ana123` (morador A-101).
+- Endpoints novos (JWT por papel): `GET /api/entregas` (síndico/admin), `GET /api/entregas/minhas` (entregador, filtra por `entregadorNome`), `GET /api/entregas/unidade` (morador), `GET /api/usuarios` (admin). Morador bloqueado (401) em rota de admin, validado.
+- Painéis em Tailwind replicando o visual Color Admin (cards, tabelas); o template v6.0.0 (`D:/Projetos/color_admin_v6.0.0/admin/template/template_nextjs`) serviu de referência visual, sem adotar Bootstrap/jQuery.
+- Backend na VM atualizado (commit 5228eaf). Atenção: `docker compose up --build` na e2-micro satura a VM durante o build (SSH/porta 4000 ficam inacessíveis alguns minutos; ssh com `nohup` desacoplado para o build não morrer). Se travar de vez, `gcloud compute instances reset` + reexecutar o build.
+- Fluxo validado em produção: login dos 4 papéis, dashboard do admin com 7 usuários e entregas reais, coleta na demo refletindo nos painéis.
+
 ## Perguntas abertas (decisões dos sócios, ver card "Decisões pendentes" no Trello)
 
 - Locação vs venda; período de sistema incluído na compra (6 ou 12 meses).
