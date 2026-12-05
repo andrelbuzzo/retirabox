@@ -8,9 +8,9 @@ import { PainelShell } from "@/components/painel-shell";
 import { entregasDaUnidade, retirarApi, usuarioAtual, type EntregaResumo } from "@/lib/api";
 
 function estadoEntrega(e: EntregaResumo): { rotulo: string; classe: string } {
-  if (e.retiradaEm) return { rotulo: "Retirada", classe: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" };
-  if (e.depositadaEm) return { rotulo: "Aguardando você", classe: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300" };
-  return { rotulo: "A caminho", classe: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" };
+  if (e.retiradaEm) return { rotulo: "Retirada", classe: "bg-[#1eaa59]/10 text-[#1eaa59]" };
+  if (e.depositadaEm) return { rotulo: "Aguardando você", classe: "bg-[#0c83f0]/10 text-[#0c83f0]" };
+  return { rotulo: "A caminho", classe: "bg-[#f59d1e]/10 text-[#f59d1e]" };
 }
 
 export default function PaginaMinhasEntregas() {
@@ -79,27 +79,27 @@ export default function PaginaMinhasEntregas() {
         <button
           onClick={carregar}
           disabled={atualizando}
-          className="rounded-lg border border-line px-3 py-1.5 text-sm font-semibold transition-colors hover:border-accent disabled:opacity-60"
+          className="rounded-lg border border-[#e9ecef] bg-white px-3 py-1.5 text-sm font-semibold text-[#2d353c] shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-colors hover:border-[#00acac] disabled:opacity-60"
         >
           {atualizando ? "Atualizando..." : "Atualizar"}
         </button>
       }
     >
       {erro && (
-        <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-[#e53935]/40 bg-[#e53935]/10 px-4 py-3 text-sm text-[#e53935]">
           <span>{erro}</span>
           <button onClick={carregar} className="font-semibold underline underline-offset-2">Tentar de novo</button>
         </div>
       )}
 
       {aguardando.length > 0 && (
-        <div className="mb-6 rounded-xl border border-blue-500/40 bg-blue-500/10 p-5">
-          <p className="font-semibold text-blue-300">
+        <div className="mb-6 rounded-xl border border-[#0c83f0]/40 bg-[#0c83f0]/10 p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
+          <p className="font-semibold text-[#0c83f0]">
             {aguardando.length === 1
               ? "Você tem 1 encomenda aguardando no locker."
               : `Você tem ${aguardando.length} encomendas aguardando no locker.`}
           </p>
-          <p className="mt-1 text-sm text-ink-mid">
+          <p className="mt-1 text-sm text-[#2d353c]">
             {aguardando.map((e) => `${e.codigoEntrega} (porta ${e.portaId ?? "?"})`).join(", ")}. Use o código de 4
             dígitos que você recebeu no WhatsApp.
           </p>
@@ -109,18 +109,18 @@ export default function PaginaMinhasEntregas() {
               onChange={(e) => setCodigo(e.target.value.replace(/\D/g, "").slice(0, 4))}
               inputMode="numeric"
               placeholder="Código de 4 dígitos"
-              className="h-11 w-40 rounded-lg border border-line bg-bg px-3 text-center font-mono text-lg tracking-widest outline-none placeholder:text-sm placeholder:font-sans placeholder:tracking-normal placeholder:text-ink-dim focus:border-accent"
+              className="h-11 w-40 rounded-lg border border-[#e9ecef] bg-white px-3 text-center font-mono text-lg tracking-widest text-[#2d353c] outline-none placeholder:text-sm placeholder:font-sans placeholder:tracking-normal placeholder:text-[#6c757d] focus:border-[#00acac]"
             />
             <button
               type="submit"
               disabled={retirando || codigo.length !== 4}
-              className="h-11 rounded-lg bg-accent px-5 font-semibold text-bg transition-colors hover:bg-accent-strong disabled:opacity-50"
+              className="h-11 rounded-lg bg-[#007d7d] px-5 font-semibold text-white transition-colors hover:bg-[#00696b] disabled:opacity-50"
             >
               {retirando ? "Abrindo..." : "Abrir minha porta"}
             </button>
           </form>
           {msgRetirada && (
-            <p className={`mt-3 text-sm ${msgRetirada.tipo === "ok" ? "text-emerald-300" : "text-red-300"}`}>
+            <p className={`mt-3 text-sm ${msgRetirada.tipo === "ok" ? "text-[#1eaa59]" : "text-[#e53935]"}`}>
               {msgRetirada.texto}
             </p>
           )}
@@ -131,16 +131,16 @@ export default function PaginaMinhasEntregas() {
         {(entregas ?? []).map((e) => {
           const est = estadoEntrega(e);
           return (
-            <div key={e.entregaId} className="rounded-xl border border-line bg-bg-panel p-4">
+            <div key={e.entregaId} className="rounded-xl border border-[#e9ecef] bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="font-semibold tabular-nums">{e.codigoEntrega}</p>
+                <p className="font-semibold tabular-nums text-[#2d353c]">{e.codigoEntrega}</p>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${est.classe}`}>{est.rotulo}</span>
               </div>
-              <p className="mt-1 text-sm text-ink-mid">
+              <p className="mt-1 text-sm text-[#6c757d]">
                 {e.condominioNome} · unidade {e.unidade}
                 {e.portaId ? ` · porta ${e.portaId}` : ""}
               </p>
-              <p className="mt-1 text-xs text-ink-dim">
+              <p className="mt-1 text-xs text-[#6c757d]">
                 {e.retiradaEm
                   ? `Retirada em ${new Date(e.retiradaEm).toLocaleString("pt-BR")}`
                   : e.depositadaEm
@@ -151,11 +151,11 @@ export default function PaginaMinhasEntregas() {
           );
         })}
         {entregas && entregas.length === 0 && (
-          <p className="rounded-xl border border-line bg-bg-panel p-8 text-center text-sm text-ink-dim">
+          <p className="rounded-xl border border-[#e9ecef] bg-white p-8 text-center text-sm text-[#6c757d] shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
             Nenhuma entrega para a sua unidade ainda. Quando chegar algo, você recebe o código no WhatsApp.
           </p>
         )}
-        {!entregas && <p className="p-8 text-center text-sm text-ink-dim">Carregando...</p>}
+        {!entregas && <p className="p-8 text-center text-sm text-[#6c757d]">Carregando...</p>}
       </section>
     </PainelShell>
   );

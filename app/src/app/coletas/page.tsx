@@ -9,9 +9,9 @@ import { PainelShell } from "@/components/painel-shell";
 import { abrirPortaApi, confirmarEntregaApi, criarColeta, garantirSessaoDemo, minhasColetas, usuarioAtual, type EntregaResumo } from "@/lib/api";
 
 function estadoEntrega(e: EntregaResumo): { rotulo: string; classe: string } {
-  if (e.retiradaEm) return { rotulo: "Retirada", classe: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" };
-  if (e.depositadaEm) return { rotulo: "Depositada", classe: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300" };
-  return { rotulo: "Coletada, aguardando depósito", classe: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" };
+  if (e.retiradaEm) return { rotulo: "Retirada", classe: "bg-[#1eaa59]/10 text-[#1eaa59]" };
+  if (e.depositadaEm) return { rotulo: "Depositada", classe: "bg-[#0c83f0]/10 text-[#0c83f0]" };
+  return { rotulo: "Coletada, aguardando depósito", classe: "bg-[#f59d1e]/10 text-[#f59d1e]" };
 }
 
 export default function PaginaColetas() {
@@ -107,79 +107,79 @@ export default function PaginaColetas() {
         <button
           onClick={carregar}
           disabled={atualizando}
-          className="rounded-lg border border-line px-3 py-1.5 text-sm font-semibold transition-colors hover:border-accent disabled:opacity-60"
+          className="rounded-lg border border-[#e9ecef] bg-white px-3 py-1.5 text-sm font-semibold text-[#2d353c] shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-colors hover:border-[#00acac] disabled:opacity-60"
         >
           {atualizando ? "Atualizando..." : "Atualizar"}
         </button>
       }
     >
       {erro && (
-        <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-[#e53935]/40 bg-[#e53935]/10 px-4 py-3 text-sm text-[#e53935]">
           <span>{erro}</span>
           <button onClick={carregar} className="font-semibold underline underline-offset-2">Tentar de novo</button>
         </div>
       )}
 
       {/* Coletar / depositar */}
-      <section id="novo" className="scroll-mt-20 rounded-xl border border-line bg-bg-panel p-5">
-        <h2 className="text-lg font-semibold tracking-tight">Coletar e depositar</h2>
+      <section id="novo" className="scroll-mt-20 rounded-xl border border-[#e9ecef] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
+        <h2 className="text-lg font-semibold tracking-tight text-[#2d353c]">Coletar e depositar</h2>
 
         {!coletaAtual ? (
           <form onSubmit={coletar} className="mt-4 flex flex-wrap items-end gap-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-ink-dim" htmlFor="cond">Condomínio</label>
+              <label className="mb-1 block text-xs font-medium text-[#6c757d]" htmlFor="cond">Condomínio</label>
               <select
                 id="cond"
                 value={condominioId}
                 onChange={(e) => setCondominioId(e.target.value)}
-                className="h-11 rounded-lg border border-line bg-bg px-3 text-sm outline-none focus:border-accent"
+                className="h-11 rounded-lg border border-[#e9ecef] bg-white px-3 text-sm text-[#2d353c] outline-none focus:border-[#00acac]"
               >
                 <option value="c-1">Residencial demo Jardim Aurora</option>
                 <option value="c-2">Condomínio demo Ville Real</option>
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-ink-dim" htmlFor="unid">Unidade de destino</label>
+              <label className="mb-1 block text-xs font-medium text-[#6c757d]" htmlFor="unid">Unidade de destino</label>
               <input
                 id="unid"
                 value={unidade}
                 onChange={(e) => setUnidade(e.target.value)}
                 placeholder="Ex.: A-101"
-                className="h-11 w-36 rounded-lg border border-line bg-bg px-3 text-sm outline-none placeholder:text-ink-dim focus:border-accent"
+                className="h-11 w-36 rounded-lg border border-[#e9ecef] bg-white px-3 text-sm text-[#2d353c] outline-none placeholder:text-[#6c757d] focus:border-[#00acac]"
               />
             </div>
             <button
               type="submit"
               disabled={coletando || !unidade.trim()}
-              className="h-11 rounded-lg bg-accent px-5 font-semibold text-bg transition-colors hover:bg-accent-strong disabled:opacity-50"
+              className="h-11 rounded-lg bg-[#007d7d] px-5 font-semibold text-white transition-colors hover:bg-[#00696b] disabled:opacity-50"
             >
               {coletando ? "Coletando..." : "Coletar entrega"}
             </button>
           </form>
         ) : (
-          <div className="mt-4 rounded-xl border border-accent/40 bg-accent/5 p-4">
-            <p className="text-sm text-ink-mid">
+          <div className="mt-4 rounded-xl border border-[#00acac]/40 bg-[#007d7d]/5 p-4">
+            <p className="text-sm text-[#2d353c]">
               Coleta <span className="font-bold tabular-nums">{coletaAtual.codigoEntrega}</span> registrada. Código de uso
-              do morador: <span className="font-mono text-lg font-bold text-accent">{coletaAtual.codigoUso}</span>
+              do morador: <span className="font-mono text-lg font-bold text-[#007d7d]">{coletaAtual.codigoUso}</span>
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {!porta ? (
                 <button
                   onClick={abrirPorta}
                   disabled={depositando}
-                  className="h-11 rounded-lg bg-accent px-5 font-semibold text-bg transition-colors hover:bg-accent-strong disabled:opacity-50"
+                  className="h-11 rounded-lg bg-[#007d7d] px-5 font-semibold text-white transition-colors hover:bg-[#00696b] disabled:opacity-50"
                 >
                   {depositando ? "Abrindo..." : "1. Abrir porta"}
                 </button>
               ) : (
                 <>
-                  <span className="flex h-11 items-center rounded-lg border border-line bg-bg px-4 text-sm font-semibold">
+                  <span className="flex h-11 items-center rounded-lg border border-[#e9ecef] bg-white px-4 text-sm font-semibold text-[#2d353c]">
                     Porta {porta} aberta: coloque o pacote e feche
                   </span>
                   <button
                     onClick={confirmar}
                     disabled={depositando}
-                    className="h-11 rounded-lg bg-emerald-600 px-5 font-semibold text-white transition-colors hover:bg-emerald-500 disabled:opacity-50"
+                    className="h-11 rounded-lg bg-[#1eaa59] px-5 font-semibold text-white transition-colors hover:bg-[#178f4a] disabled:opacity-50"
                   >
                     {depositando ? "Confirmando..." : "2. Confirmar entrega"}
                   </button>
@@ -190,26 +190,26 @@ export default function PaginaColetas() {
         )}
 
         {msgColeta && (
-          <p className={`mt-3 text-sm ${msgColeta.tipo === "ok" ? "text-emerald-300" : "text-red-300"}`}>{msgColeta.texto}</p>
+          <p className={`mt-3 text-sm ${msgColeta.tipo === "ok" ? "text-[#1eaa59]" : "text-[#e53935]"}`}>{msgColeta.texto}</p>
         )}
       </section>
 
       {/* Historico */}
       <section className="mt-8">
         <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 className="text-lg font-semibold tracking-tight">Histórico de coletas</h2>
-          <span className="text-xs text-ink-dim">{entregas?.length ?? 0} registros</span>
+          <h2 className="text-lg font-semibold tracking-tight text-[#2d353c]">Histórico de coletas</h2>
+          <span className="text-xs text-[#6c757d]">registros: {entregas?.length ?? 0}</span>
         </div>
         {pendentes.length > 0 && (
-          <div className="mb-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-300">
+          <div className="mb-3 rounded-xl border border-[#f59d1e]/40 bg-[#f59d1e]/10 p-4 text-sm text-[#b06f10]">
             {pendentes.length === 1
               ? "1 coleta ainda sem depósito no locker."
               : `${pendentes.length} coletas ainda sem depósito no locker.`}
           </div>
         )}
-        <div className="overflow-x-auto rounded-xl border border-line bg-bg-panel">
+        <div className="overflow-x-auto rounded-xl border border-[#e9ecef] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
           <table className="w-full text-sm">
-            <thead className="border-b border-line text-left text-[11px] uppercase tracking-wider text-ink-dim">
+            <thead className="border-b border-[#e9ecef] bg-[#f8f9fa] text-left text-[11px] uppercase tracking-wider text-[#6c757d]">
               <tr>
                 <th className="px-4 py-3 font-semibold">Código</th>
                 <th className="px-4 py-3 font-semibold">Condomínio</th>
@@ -222,11 +222,11 @@ export default function PaginaColetas() {
               {(entregas ?? []).map((e) => {
                 const est = estadoEntrega(e);
                 return (
-                  <tr key={e.entregaId} className="border-b border-line/60 last:border-0 hover:bg-white/[0.02]">
-                    <td className="px-4 py-3 font-semibold tabular-nums">{e.codigoEntrega}</td>
-                    <td className="px-4 py-3 text-ink-mid">{e.condominioNome}</td>
-                    <td className="px-4 py-3">{e.unidade}</td>
-                    <td className="px-4 py-3 tabular-nums">{e.portaId ?? "—"}</td>
+                  <tr key={e.entregaId} className="border-b border-[#e9ecef]/60 last:border-0 hover:bg-black/[0.03]">
+                    <td className="px-4 py-3 font-semibold tabular-nums text-[#2d353c]">{e.codigoEntrega}</td>
+                    <td className="px-4 py-3 text-[#6c757d]">{e.condominioNome}</td>
+                    <td className="px-4 py-3 text-[#2d353c]">{e.unidade}</td>
+                    <td className="px-4 py-3 tabular-nums text-[#2d353c]">{e.portaId ?? "—"}</td>
                     <td className="px-4 py-3">
                       <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${est.classe}`}>{est.rotulo}</span>
                     </td>
@@ -235,14 +235,14 @@ export default function PaginaColetas() {
               })}
               {entregas && entregas.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-sm text-ink-dim">
+                  <td colSpan={5} className="px-4 py-8 text-center text-sm text-[#6c757d]">
                     Você ainda não coletou nenhuma entrega. Comece pelo formulário acima.
                   </td>
                 </tr>
               )}
               {!entregas && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-sm text-ink-dim">Carregando...</td>
+                  <td colSpan={5} className="px-4 py-8 text-center text-sm text-[#6c757d]">Carregando...</td>
                 </tr>
               )}
             </tbody>

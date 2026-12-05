@@ -15,23 +15,23 @@ const rotuloPapel: Record<Papel, string> = {
 };
 
 const corPapel: Record<Papel, string> = {
-  admin: "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300",
-  sindico: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300",
-  morador: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
-  entregador: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
+  admin: "bg-[#8e44ad]/10 text-[#8e44ad]",
+  sindico: "bg-[#0c83f0]/10 text-[#0c83f0]",
+  morador: "bg-[#1eaa59]/10 text-[#1eaa59]",
+  entregador: "bg-[#f59d1e]/10 text-[#f59d1e]",
 };
 
 function estadoEntrega(e: EntregaResumo): { rotulo: string; classe: string } {
-  if (e.retiradaEm) return { rotulo: "Retirada", classe: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" };
-  if (e.depositadaEm) return { rotulo: "Aguardando retirada", classe: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300" };
-  return { rotulo: "Coletada", classe: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" };
+  if (e.retiradaEm) return { rotulo: "Retirada", classe: "bg-[#1eaa59]/10 text-[#1eaa59]" };
+  if (e.depositadaEm) return { rotulo: "Aguardando retirada", classe: "bg-[#0c83f0]/10 text-[#0c83f0]" };
+  return { rotulo: "Coletada", classe: "bg-[#f59d1e]/10 text-[#f59d1e]" };
 }
 
 function CardResumo({ titulo, valor, destaque }: { titulo: string; valor: number | string; destaque?: boolean }) {
   return (
-    <div className={`rounded-xl border p-5 ${destaque ? "border-accent/40 bg-accent/5" : "border-line bg-bg-panel"}`}>
-      <p className="text-xs font-medium text-ink-dim">{titulo}</p>
-      <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight">{valor}</p>
+    <div className={`rounded-xl border p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] ${destaque ? "border-[#00acac]/40 bg-[#007d7d]/5" : "border-[#e9ecef] bg-white"}`}>
+      <p className="text-xs font-medium text-[#6c757d]">{titulo}</p>
+      <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-[#2d353c]">{valor}</p>
     </div>
   );
 }
@@ -87,14 +87,14 @@ export default function PaginaDashboard() {
         <button
           onClick={carregar}
           disabled={atualizando}
-          className="rounded-lg border border-line px-3 py-1.5 text-sm font-semibold transition-colors hover:border-accent disabled:opacity-60"
+          className="rounded-lg border border-[#e9ecef] bg-white px-3 py-1.5 text-sm font-semibold text-[#2d353c] shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-colors hover:border-[#00acac] disabled:opacity-60"
         >
           {atualizando ? "Atualizando..." : "Atualizar"}
         </button>
       }
     >
       {erro && (
-        <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-[#e53935]/40 bg-[#e53935]/10 px-4 py-3 text-sm text-[#e53935]">
           <span>{erro}</span>
           <button onClick={carregar} className="font-semibold underline underline-offset-2">
             Tentar de novo
@@ -111,12 +111,12 @@ export default function PaginaDashboard() {
 
       <section id="usuarios" className="mt-8 scroll-mt-20">
         <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 className="text-lg font-semibold tracking-tight">Usuários</h2>
-          <span className="text-xs text-ink-dim">{usuarios?.length ?? 0} cadastrados</span>
+          <h2 className="text-lg font-semibold tracking-tight text-[#2d353c]">Usuários</h2>
+          <span className="text-xs text-[#6c757d]">usuários: {usuarios?.length ?? 0}</span>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-bg-panel">
+        <div className="overflow-x-auto rounded-xl border border-[#e9ecef] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
           <table className="w-full text-sm">
-            <thead className="border-b border-line text-left text-[11px] uppercase tracking-wider text-ink-dim">
+            <thead className="border-b border-[#e9ecef] bg-[#f8f9fa] text-left text-[11px] uppercase tracking-wider text-[#6c757d]">
               <tr>
                 <th className="px-4 py-3 font-semibold">Nome</th>
                 <th className="px-4 py-3 font-semibold">E-mail</th>
@@ -127,16 +127,16 @@ export default function PaginaDashboard() {
             </thead>
             <tbody>
               {(usuarios ?? []).map((u) => (
-                <tr key={u.id} className="border-b border-line/60 last:border-0 hover:bg-white/[0.02]">
-                  <td className="px-4 py-3 font-semibold">{u.nome}</td>
-                  <td className="px-4 py-3 text-ink-mid">{u.email}</td>
+                <tr key={u.id} className="border-b border-[#e9ecef]/60 last:border-0 hover:bg-black/[0.03]">
+                  <td className="px-4 py-3 font-semibold text-[#2d353c]">{u.nome}</td>
+                  <td className="px-4 py-3 text-[#6c757d]">{u.email}</td>
                   <td className="px-4 py-3">
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${corPapel[u.papel]}`}>
                       {rotuloPapel[u.papel]}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-ink-mid">{u.unidade ?? "—"}</td>
-                  <td className="px-4 py-3 text-ink-mid tabular-nums">
+                  <td className="px-4 py-3 text-[#6c757d]">{u.unidade ?? "—"}</td>
+                  <td className="px-4 py-3 text-[#6c757d] tabular-nums">
                     {u.telefone
                       ? `+${u.telefone.slice(0, 2)} ${u.telefone.slice(2, 4)} ${u.telefone.slice(4, 9)}-${u.telefone.slice(9)}`
                       : "—"}
@@ -145,7 +145,7 @@ export default function PaginaDashboard() {
               ))}
               {!usuarios && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-sm text-ink-dim">Carregando usuários...</td>
+                  <td colSpan={5} className="px-4 py-8 text-center text-sm text-[#6c757d]">Carregando usuários...</td>
                 </tr>
               )}
             </tbody>
@@ -155,12 +155,12 @@ export default function PaginaDashboard() {
 
       <section id="entregas" className="mt-8 scroll-mt-20">
         <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 className="text-lg font-semibold tracking-tight">Entregas</h2>
-          <span className="text-xs text-ink-dim">{entregas?.length ?? 0} registros</span>
+          <h2 className="text-lg font-semibold tracking-tight text-[#2d353c]">Entregas</h2>
+          <span className="text-xs text-[#6c757d]">registros: {entregas?.length ?? 0}</span>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-bg-panel">
+        <div className="overflow-x-auto rounded-xl border border-[#e9ecef] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
           <table className="w-full text-sm">
-            <thead className="border-b border-line text-left text-[11px] uppercase tracking-wider text-ink-dim">
+            <thead className="border-b border-[#e9ecef] bg-[#f8f9fa] text-left text-[11px] uppercase tracking-wider text-[#6c757d]">
               <tr>
                 <th className="px-4 py-3 font-semibold">Código</th>
                 <th className="px-4 py-3 font-semibold">Condomínio</th>
@@ -174,12 +174,12 @@ export default function PaginaDashboard() {
               {(entregas ?? []).map((e) => {
                 const est = estadoEntrega(e);
                 return (
-                  <tr key={e.entregaId} className="border-b border-line/60 last:border-0 hover:bg-white/[0.02]">
-                    <td className="px-4 py-3 font-semibold tabular-nums">{e.codigoEntrega}</td>
-                    <td className="px-4 py-3 text-ink-mid">{e.condominioNome}</td>
-                    <td className="px-4 py-3">{e.unidade}</td>
-                    <td className="px-4 py-3 text-ink-mid">{e.entregadorNome ?? "—"}</td>
-                    <td className="px-4 py-3 tabular-nums">{e.portaId ?? "—"}</td>
+                  <tr key={e.entregaId} className="border-b border-[#e9ecef]/60 last:border-0 hover:bg-black/[0.03]">
+                    <td className="px-4 py-3 font-semibold tabular-nums text-[#2d353c]">{e.codigoEntrega}</td>
+                    <td className="px-4 py-3 text-[#6c757d]">{e.condominioNome}</td>
+                    <td className="px-4 py-3 text-[#2d353c]">{e.unidade}</td>
+                    <td className="px-4 py-3 text-[#6c757d]">{e.entregadorNome ?? "—"}</td>
+                    <td className="px-4 py-3 tabular-nums text-[#2d353c]">{e.portaId ?? "—"}</td>
                     <td className="px-4 py-3">
                       <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${est.classe}`}>{est.rotulo}</span>
                     </td>
@@ -188,14 +188,14 @@ export default function PaginaDashboard() {
               })}
               {entregas && entregas.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-sm text-ink-dim">
+                  <td colSpan={6} className="px-4 py-8 text-center text-sm text-[#6c757d]">
                     Nenhuma entrega registrada. As entregas aparecem aqui depois da primeira coleta.
                   </td>
                 </tr>
               )}
               {!entregas && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-sm text-ink-dim">Carregando entregas...</td>
+                  <td colSpan={6} className="px-4 py-8 text-center text-sm text-[#6c757d]">Carregando entregas...</td>
                 </tr>
               )}
             </tbody>

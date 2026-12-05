@@ -8,9 +8,9 @@ import { PainelShell } from "@/components/painel-shell";
 import { listarEntregas, usuarioAtual, type EntregaResumo } from "@/lib/api";
 
 function estadoEntrega(e: EntregaResumo): { rotulo: string; classe: string } {
-  if (e.retiradaEm) return { rotulo: "Retirada", classe: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" };
-  if (e.depositadaEm) return { rotulo: "Aguardando retirada", classe: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300" };
-  return { rotulo: "Coletada", classe: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" };
+  if (e.retiradaEm) return { rotulo: "Retirada", classe: "bg-[#1eaa59]/10 text-[#1eaa59]" };
+  if (e.depositadaEm) return { rotulo: "Aguardando retirada", classe: "bg-[#0c83f0]/10 text-[#0c83f0]" };
+  return { rotulo: "Coletada", classe: "bg-[#f59d1e]/10 text-[#f59d1e]" };
 }
 
 export default function PaginaPainelSindico() {
@@ -49,14 +49,14 @@ export default function PaginaPainelSindico() {
         <button
           onClick={carregar}
           disabled={atualizando}
-          className="rounded-lg border border-line px-3 py-1.5 text-sm font-semibold transition-colors hover:border-accent disabled:opacity-60"
+          className="rounded-lg border border-[#e9ecef] bg-white px-3 py-1.5 text-sm font-semibold text-[#2d353c] shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-colors hover:border-[#00acac] disabled:opacity-60"
         >
           {atualizando ? "Atualizando..." : "Atualizar"}
         </button>
       }
     >
       {erro && (
-        <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-[#e53935]/40 bg-[#e53935]/10 px-4 py-3 text-sm text-[#e53935]">
           <span>{erro}</span>
           <button onClick={carregar} className="font-semibold underline underline-offset-2">
             Tentar de novo
@@ -71,21 +71,21 @@ export default function PaginaPainelSindico() {
           { titulo: "Portas ocupadas", valor: entregas ? `${aguardando}/${totalPortas}` : "..." },
           { titulo: "Ocupação", valor: entregas ? `${Math.round((aguardando / totalPortas) * 100)}%` : "..." },
         ].map((c) => (
-          <div key={c.titulo} className={`rounded-xl border p-5 ${c.destaque ? "border-accent/40 bg-accent/5" : "border-line bg-bg-panel"}`}>
-            <p className="text-xs font-medium text-ink-dim">{c.titulo}</p>
-            <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight">{c.valor}</p>
+          <div key={c.titulo} className={`rounded-xl border p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] ${c.destaque ? "border-[#00acac]/40 bg-[#007d7d]/5" : "border-[#e9ecef] bg-white"}`}>
+            <p className="text-xs font-medium text-[#6c757d]">{c.titulo}</p>
+            <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-[#2d353c]">{c.valor}</p>
           </div>
         ))}
       </div>
 
       <section className="mt-8">
         <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 className="text-lg font-semibold tracking-tight">Entregas registradas</h2>
-          <span className="text-xs text-ink-dim">{entregas?.length ?? 0} registros</span>
+          <h2 className="text-lg font-semibold tracking-tight text-[#2d353c]">Entregas registradas</h2>
+          <span className="text-xs text-[#6c757d]">registros: {entregas?.length ?? 0}</span>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-bg-panel">
+        <div className="overflow-x-auto rounded-xl border border-[#e9ecef] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
           <table className="w-full text-sm">
-            <thead className="border-b border-line text-left text-[11px] uppercase tracking-wider text-ink-dim">
+            <thead className="border-b border-[#e9ecef] bg-[#f8f9fa] text-left text-[11px] uppercase tracking-wider text-[#6c757d]">
               <tr>
                 <th className="px-4 py-3 font-semibold">Código</th>
                 <th className="px-4 py-3 font-semibold">Unidade</th>
@@ -99,12 +99,12 @@ export default function PaginaPainelSindico() {
               {(entregas ?? []).map((e) => {
                 const est = estadoEntrega(e);
                 return (
-                  <tr key={e.entregaId} className="border-b border-line/60 last:border-0 hover:bg-white/[0.02]">
-                    <td className="px-4 py-3 font-semibold tabular-nums">{e.codigoEntrega}</td>
-                    <td className="px-4 py-3">{e.unidade}</td>
-                    <td className="px-4 py-3 text-ink-mid">{e.entregadorNome ?? "—"}</td>
-                    <td className="px-4 py-3 tabular-nums">{e.portaId ?? "—"}</td>
-                    <td className="px-4 py-3 text-ink-mid">
+                  <tr key={e.entregaId} className="border-b border-[#e9ecef]/60 last:border-0 hover:bg-black/[0.03]">
+                    <td className="px-4 py-3 font-semibold tabular-nums text-[#2d353c]">{e.codigoEntrega}</td>
+                    <td className="px-4 py-3 text-[#2d353c]">{e.unidade}</td>
+                    <td className="px-4 py-3 text-[#6c757d]">{e.entregadorNome ?? "—"}</td>
+                    <td className="px-4 py-3 tabular-nums text-[#2d353c]">{e.portaId ?? "—"}</td>
+                    <td className="px-4 py-3 text-[#6c757d]">
                       {e.depositadaEm
                         ? new Date(e.depositadaEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
                         : "—"}
@@ -117,14 +117,14 @@ export default function PaginaPainelSindico() {
               })}
               {entregas && entregas.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-sm text-ink-dim">
+                  <td colSpan={6} className="px-4 py-8 text-center text-sm text-[#6c757d]">
                     Nenhuma entrega ainda. Quando o entregador depositar uma encomenda, ela aparece aqui.
                   </td>
                 </tr>
               )}
               {!entregas && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-sm text-ink-dim">Carregando...</td>
+                  <td colSpan={6} className="px-4 py-8 text-center text-sm text-[#6c757d]">Carregando...</td>
                 </tr>
               )}
             </tbody>
